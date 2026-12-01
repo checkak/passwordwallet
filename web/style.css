@@ -34,11 +34,11 @@ input { font-family: inherit; }
 /* ---------- 骨架 ---------- */
 .main-screen { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--io-bg); }
 
-.app-header { position: relative; z-index: 2; flex: 0 0 auto; padding: calc(var(--safe-t) + 10px) var(--io-margin) 0; }
+.app-header { position: relative; z-index: 2; flex: 0 0 auto; padding: calc(var(--safe-t) + 2px) var(--io-margin) 0; }
 .header-top { display: flex; align-items: center; justify-content: space-between; min-height: 42px; }
 .header-top .mono-caption { color: var(--io-tertiary); }
 .app-title {
-  margin: 14px 0 0;
+  margin: 8px 0 0;
   font-size: var(--io-title-size);
   font-weight: var(--io-title-weight);
   line-height: var(--io-title-lh);
@@ -67,7 +67,7 @@ input { font-family: inherit; }
 /* ---------- 字段胶囊 ---------- */
 .home-search {
   flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
-  height: var(--io-field-height); margin: 20px 0 0; padding: 0 16px;
+  height: var(--io-field-height); margin: 12px 0 0; padding: 0 16px;
   border-radius: var(--io-r-capsule);
   background: var(--io-tile); color: var(--io-secondary);
 }
@@ -144,8 +144,8 @@ input { font-family: inherit; }
 .orbit-pages i.on { width: 12px; background: var(--io-ink); }
 
 /* 列表模式容器 */
-.list-view { position: absolute; inset: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 4px 0 8px; }
-.list-track { display: flex; flex-direction: column; gap: var(--io-tile-gap); }
+.list-view { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 0 calc(var(--io-nav-h) + var(--safe-b) + 20px); }
+.list-track { display: flex; flex-direction: column; gap: 0; background: var(--io-tile); border-radius: var(--io-r-tile); overflow: hidden; }
 
 /* ---------- 卡片（列表行 / 详情预览共用） ---------- */
 .card {
@@ -270,7 +270,8 @@ input { font-family: inherit; }
   height: var(--io-nav-h);
   display: grid; grid-template-columns: repeat(4, 1fr);
   align-items: center;
-  background: transparent;
+  background: var(--io-bg);
+  box-shadow: 0 -1px 0 var(--io-line);
   z-index: 30;
 }
 .tab { display: grid; place-items: center; height: 100%; color: var(--io-secondary); }
@@ -593,7 +594,7 @@ input { font-family: inherit; }
 .strength-bar i { background: var(--io-accent-grad); }
 .badge-new { background: var(--io-accent-grad); color: #fff; }
 .orbit-pages i.on { background: var(--io-accent); }
-.tabbar { background: transparent; }
+.tabbar { background: var(--io-bg); }
 
 /* ---------- 分类页：彩色高亮行 ---------- */
 .cat-block {
@@ -644,3 +645,7 @@ input { font-family: inherit; }
 /* 无标题的「安全」组：与其它模块同高 */
 .setting-group.solo { min-height: var(--io-switch-tile); display: flex; align-items: center; }
 .setting-group.solo .setting-row { border-top: none; width: 100%; }
+
+/* 列表模式：收起画廊，搜索框与列表完整露出 */
+#pageHome.mode-list .orbit-wrap { display: none; }
+#pageHome.mode-list .list-view { margin-top: 14px; }

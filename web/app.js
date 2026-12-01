@@ -100,7 +100,7 @@
   };
 
   /* 版本更新：随包发布的“最新版本”，用于小红点与更新页 */
-  const LATEST_VERSION = '3.2';
+  const LATEST_VERSION = '3.3';
 
   /* 联网检查地址（二选一，留空 = 关闭联网检查）。
      A. GitHub Releases 推荐：填 '用户名/仓库名'，例 'cheng/passwordwallet'
@@ -736,6 +736,9 @@
     state.settings.mode = mode;
     $('wheelView').classList.toggle('hidden', mode !== 'wheel');
     $('listView').classList.toggle('hidden', mode !== 'list');
+    // 列表模式下收起画廊，让搜索框与列表完整可见
+    const home = $('pageHome');
+    if (home) home.classList.toggle('mode-list', mode === 'list');
     // 按钮显示的是「切过去的模式」
     $('btnModeLabel').textContent = mode === 'wheel' ? '列表' : '卡片';
     $('btnModeIcon').innerHTML = mode === 'wheel' ? MODE_ICONS.list : MODE_ICONS.cards;
