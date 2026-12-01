@@ -1,16 +1,24 @@
-﻿# 密码卡包 PasswordWallet · V1.2
+﻿# 密码卡包 PasswordWallet · V2.0
 
 一个本地优先的 iOS / Android 密码卡片 App：主页用「轮盘」式卡片轮播展示各 App 的账号密码（默认遮罩），
 点开卡片进入钱包式详情页查看 / 复制明文。数据只存在本机，AES-256 加密落盘。
 
 - 产物：
-  - `build/密码卡包-V1.2.ipa`（iOS，未签名需自签；iOS 12.0+ / arm64）
-  - `build/密码卡包-V1.2.apk`（Android，已签名直接装；Android 6.0+ / API 23）
+  - `build/密码卡包-V2.0.ipa`（iOS，未签名需自签；iOS 12.0+ / arm64）
+  - `build/密码卡包-V2.0.apk`（Android，已签名直接装；Android 6.0+ / API 23）
 - 包名：`com.cxk.password`（两端一致，可从 V0.5 及更早覆盖升级）
 - 技术栈：原生壳（iOS=Objective-C+WKWebView，Android=Java+WebView）+ 共用 HTML/CSS/JS 界面 + 系统钥匙串加密存储
 - 详细说明见 [交付说明.md](交付说明.md)
 
+## 设计规范
+
+界面按 **Fog Stack** 设计系统实现，规范存档在 [DESIGN.md](DESIGN.md)，Token 定义在 `web/tokens.css`（颜色 / 字体 / 圆角 / 间距 / 堆叠参数），`web/style.css` 不再写死任何色值。
+
 ## 版本记录
+
+### V2.0
+1. 按 Fog Stack 规范重构：雾面画布、背景巨字、堆叠磨砂卡片、等宽角标、悬浮胶囊导航
+2. 新增 `DESIGN.md` 与 `web/tokens.css`，样式全部走设计变量
 
 ### V1.2
 1. 模板库图标换成真实 App 图标
@@ -69,7 +77,7 @@
 ```bash
 # 只改界面
 cp web/* build/out/Payload/PasswordWallet.app/web/
-python tools/pack_ipa.py build/out/Payload/PasswordWallet.app build/密码卡包-V1.2.ipa   # iOS
+python tools/pack_ipa.py build/out/Payload/PasswordWallet.app build/密码卡包-V2.0.ipa   # iOS
 wsl -d Ubuntu2204 -- bash /mnt/e/DATA/Pojia/PasswordWallet/build/build_apk.sh            # Android
 
 # 改原生代码

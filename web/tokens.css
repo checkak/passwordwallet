@@ -1,136 +1,125 @@
 /* ============================================================
- * Fog Stack · Design Tokens
- * 唯一来源：DESIGN.md（stringers.io/styles/cards/fog-stack.md）
- * 所有界面样式只允许引用这里的变量，不再写死颜色/字号/圆角。
+ * Inkwell Orbit · Design Tokens
+ * 唯一来源：DESIGN.md（stringers.io/styles/cards/inkwell-orbit.md）
+ * 界面样式只允许引用这些变量。
  * ========================================================== */
 
 :root {
   /* ---------- 颜色 · 浅色 ---------- */
-  --fm-canvas: #E9EBEC;
-  --fm-fog-deep: #D9DDDE;
-  --fm-card: #FFFFFF;
-  --fm-card-frost: rgba(255, 255, 255, .72);
-  --fm-card-border: #FFFFFF;
-  --fm-hairline: #E3E5E6;
-  --fm-ink: #1C1D1F;
-  --fm-text: #3A3C3F;
-  --fm-secondary: #8C9093;
-  --fm-tertiary: #AEB2B5;
-  --fm-ghost: rgba(28, 29, 31, .08);
-  --fm-ink-inverse: #FFFFFF;
+  --io-ground: #F8F8F9;
+  --io-tile: #EFEFF1;
+  --io-ghost: #E3E3E7;
+  --io-hairline: #E4E4E8;
+  --io-track-off: #D2D2D8;
+  --io-bar-idle: #D6D6DA;
+  --io-ink: #0B0B0C;
+  --io-secondary: #6E6E73;
+  --io-tertiary: #A8A8AE;
+  --io-on-ink: #FFFFFF;
+  --io-knob: #FFFFFF;
+  --io-core: #0B0B0C;
+  --io-ok: #2FA36B;
+  --io-pressed: #E7E7EA;
 
-  /* ---------- 语义色 ---------- */
-  --fm-bg: var(--fm-canvas);
-  --fm-surface: var(--fm-card-frost);
-  --fm-surface-solid: var(--fm-card);
-  --fm-line: var(--fm-hairline);
-  --fm-shadow: 0 24px 24px rgba(28, 29, 31, .06), 0 2px 6px rgba(28, 29, 31, .04);
-  --fm-shadow-soft: 0 12px 24px rgba(28, 29, 31, .05);
+  /* ---------- 语义 ---------- */
+  --io-bg: var(--io-ground);
+  --io-surface: var(--io-tile);
+  --io-line: var(--io-hairline);
 
-  /* ---------- 渐变 inset（唯一的颜色来源） ---------- */
-  --fm-inset-sage: linear-gradient(135deg, #C9D8CF 0%, #9FB5A8 100%);
-  --fm-inset-oat: linear-gradient(135deg, #EFE6D8 0%, #D8C6AC 100%);
-  --fm-inset-milk: linear-gradient(135deg, #E8DCCF 0%, #B99A7E 100%);
-  --fm-inset-blush: linear-gradient(135deg, #F1E2DE 0%, #D7B9B1 100%);
-  --fm-inset-mist: linear-gradient(135deg, #E4EAEE 0%, #B9C6CF 100%);
+  /* ---------- 彩色 squircle（产品里唯一的颜色） ---------- */
+  --io-sq-amber: linear-gradient(180deg, #FFCB4D 0%, #FF9A1F 100%);
+  --io-sq-coral: linear-gradient(180deg, #FF8168 0%, #EE423C 100%);
+  --io-sq-sky: linear-gradient(180deg, #62CCFF 0%, #2A8BF2 100%);
+  --io-sq-pink: linear-gradient(180deg, #FF7FA8 0%, #EC3F7A 100%);
+  --io-sq-violet: linear-gradient(180deg, #A98BFF 0%, #6A4CF0 100%);
+  --io-sq-teal: linear-gradient(180deg, #4FDCC4 0%, #16A99A 100%);
+  --io-sq-leaf: linear-gradient(180deg, #7EDC6A 0%, #33AE48 100%);
+  --io-sq-graphite: linear-gradient(180deg, #5A5A60 0%, #2A2A2E 100%);
+  --io-sq-glow: rgba(0, 0, 0, .16);
 
   /* ---------- 字体 ---------- */
-  --fm-font-sans: -apple-system, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", system-ui, sans-serif;
-  --fm-font-mono: "SF Mono", ui-monospace, Menlo, "PingFang SC", monospace;
+  --io-font-round: -apple-system, "SF Pro Rounded", "SF Pro Text", "PingFang SC", system-ui, sans-serif;
+  --io-font-cond: "SF Pro Condensed", "Helvetica Neue Condensed", "SF Compact", -apple-system, "PingFang SC", sans-serif;
 
-  /* ---------- 字号 / 行高 / 字距 ---------- */
-  --fm-ghost-size: 200px;
-  --fm-ghost-weight: 900;
-  --fm-ghost-lh: .85;
-  --fm-ghost-ls: -6px;
+  /* ---------- 字号 ---------- */
+  --io-title-size: 30px;
+  --io-title-weight: 600;
+  --io-title-lh: 1.1;
+  --io-title-ls: -.6px;
 
-  --fm-title-size: 32px;
-  --fm-title-weight: 400;
-  --fm-title-lh: 1.1;
-  --fm-title-ls: -.8px;
+  --io-detail-title-size: 26px;
+  --io-detail-title-weight: 600;
+  --io-detail-title-ls: -.5px;
 
-  --fm-hero-size: 64px;
-  --fm-hero-weight: 300;
-  --fm-hero-lh: 1;
-  --fm-hero-ls: -2px;
+  --io-hero-figure-size: 76px;
+  --io-hero-figure-weight: 600;
+  --io-hero-figure-ls: -1.5px;
 
-  --fm-card-title-size: 22px;
-  --fm-card-title-weight: 500;
-  --fm-card-title-lh: 1.15;
-  --fm-card-title-ls: -.3px;
+  --io-micro-stat-size: 38px;
+  --io-stat-figure-size: 24px;
+  --io-row-figure-size: 17px;
+  --io-figure-weight: 600;
 
-  --fm-handle-size: 16px;
-  --fm-handle-weight: 500;
-  --fm-handle-lh: 1.2;
+  --io-tile-title-size: 16px;
+  --io-tile-title-weight: 600;
+  --io-tile-title-ls: -.2px;
 
-  --fm-body-size: 16px;
-  --fm-body-weight: 400;
-  --fm-body-lh: 1.45;
+  --io-row-label-size: 15px;
+  --io-row-label-weight: 500;
+  --io-row-label-ls: -.1px;
 
-  --fm-meta-size: 14px;
-  --fm-meta-weight: 400;
-  --fm-meta-lh: 1.3;
-
-  --fm-mono-size: 12px;
-  --fm-mono-weight: 400;
-  --fm-mono-lh: 1.25;
-  --fm-mono-ls: .2px;
-
-  --fm-mono-figure-size: 13px;
-  --fm-mono-figure-weight: 500;
+  --io-subline-size: 12.5px;
+  --io-subline-weight: 500;
+  --io-label-size: 13px;
+  --io-label-weight: 500;
+  --io-caption-size: 11px;
+  --io-caption-weight: 500;
+  --io-caption-ls: .2px;
 
   /* ---------- 圆角 ---------- */
-  --fm-r-chip: 9999px;
-  --fm-r-inset: 22px;
-  --fm-r-card: 30px;
-  --fm-r-pane: 26px;
-  --fm-r-full: 9999px;
-  --fm-r-tile: 18px;
+  --io-r-row-icon: 7px;
+  --io-r-bar: 9999px;
+  --io-r-tile: 24px;
+  --io-r-sq-sm: 16px;
+  --io-r-sq: 22px;
+  --io-r-sq-hero: 40px;
+  --io-r-capsule: 9999px;
+  --io-r-round: 9999px;
 
   /* ---------- 间距 ---------- */
-  --fm-margin: 20px;
-  --fm-card-padding: 14px;
-  --fm-stack-peek: 18px;
-  --fm-stack-scale: .94;
-  --fm-gap: 14px;
-  --fm-section-gap: 28px;
-
-  /* ---------- 堆叠 ---------- */
-  --fm-back1-scale: .94;
-  --fm-back2-scale: .88;
-  --fm-back1-opacity: .6;
-  --fm-back2-opacity: .35;
-  --fm-back1-shift: -18px;
-  --fm-back2-shift: -32px;
+  --io-margin: 24px;
+  --io-tile-padding: 18px;
+  --io-tile-gap: 8px;
+  --io-section-gap: 28px;
+  --io-field-height: 48px;
+  --io-half-tile: 66px;
+  --io-switch-tile: 86px;
+  --io-round-button: 42px;
 
   /* ---------- 系统 ---------- */
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
-  --fm-tabbar-h: 64px;
-  --fm-tabbar-inset: 20px;
+  --io-nav-h: 64px;
 }
 
-/* ---------- 深色 ---------- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --fm-canvas: #17181A;
-    --fm-fog-deep: #202224;
-    --fm-card: #26282B;
-    --fm-card-frost: rgba(38, 40, 43, .72);
-    --fm-card-border: rgba(255, 255, 255, .12);
-    --fm-hairline: #2F3235;
-    --fm-ink: #F1F2F3;
-    --fm-text: #D3D5D7;
-    --fm-secondary: #8D9195;
-    --fm-tertiary: #62666A;
-    --fm-ghost: rgba(255, 255, 255, .06);
-    --fm-ink-inverse: #17181A;
-    --fm-shadow: 0 24px 24px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .18);
-    --fm-shadow-soft: 0 12px 24px rgba(0, 0, 0, .22);
+    --io-ground: #0E0E10;
+    --io-tile: #1A1A1D;
+    --io-ghost: #242428;
+    --io-hairline: #2A2A2E;
+    --io-track-off: #3A3A40;
+    --io-bar-idle: #333338;
+    --io-ink: #F4F4F6;
+    --io-secondary: #9A9AA0;
+    --io-tertiary: #66666C;
+    --io-on-ink: #0B0B0C;
+    --io-core: #F4F4F6;
+    --io-ok: #3DBA7E;
+    --io-pressed: #232326;
   }
 }
 
-/* Android WebView 不做 edge-to-edge，安全区由原生状态栏占位 */
 html.android {
   --safe-t: 10px;
   --safe-b: 10px;

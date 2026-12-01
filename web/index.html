@@ -18,7 +18,7 @@
   <section id="lockScreen" class="lock-screen hidden">
     <div class="lock-bg"></div>
     <div class="lock-body">
-      <div class="lock-badge">🔐</div>
+      <div class="lock-badge"><svg viewBox="0 0 24 24"><path d="M12 2.6a6.4 6.4 0 0 0-6.4 6.4v2.2h-.4A2.2 2.2 0 0 0 3 13.4v6A2.2 2.2 0 0 0 5.2 21.6h13.6a2.2 2.2 0 0 0 2.2-2.2v-6a2.2 2.2 0 0 0-2.2-2.2h-.4V9A6.4 6.4 0 0 0 12 2.6zm3.8 9H8.2V9a3.8 3.8 0 0 1 7.6 0v2.6z"/></svg></div>
       <h2 class="lock-title">密码卡包</h2>
       <p class="lock-sub" id="lockSub">输入主密码解锁</p>
       <div class="lock-dots" id="lockDots"></div>
@@ -78,25 +78,37 @@
         <div class="banner-art">🔐</div>
       </div>
 
-      <div class="view-wrap">
+      <div class="orbit-wrap">
         <div class="wheel-view" id="wheelView">
-          <div class="wheel-track" id="wheelTrack"></div>
-          <div class="wheel-hint" id="wheelHint">
-            <div class="wheel-hint-icon">🔒</div>
-            <p>上滑或下滑切换</p>
+          <div class="orbit" id="orbit">
+            <div class="orbit-core" id="orbitCore">
+              <svg viewBox="0 0 24 24"><path d="M12 2.6a6.4 6.4 0 0 0-6.4 6.4v2.2h-.4A2.2 2.2 0 0 0 3 13.4v6A2.2 2.2 0 0 0 5.2 21.6h13.6a2.2 2.2 0 0 0 2.2-2.2v-6a2.2 2.2 0 0 0-2.2-2.2h-.4V9A6.4 6.4 0 0 0 12 2.6zm3.8 9H8.2V9a3.8 3.8 0 0 1 7.6 0v2.6z"/></svg>
+            </div>
           </div>
-          <div class="wheel-dots" id="wheelDots"></div>
-          <div class="wheel-counter hidden" id="wheelCounter">1 / 1</div>
+          <div class="wheel-track" id="wheelTrack" hidden></div>
         </div>
 
-        <div class="list-view hidden" id="listView">
-          <div class="list-head" id="listHead"></div>
-          <div class="list-track" id="listTrack"></div>
+        <div class="orbit-status" id="orbitStatus">
+          <span class="orbit-tick" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.4 7.5 9.9 4.4-1.5 7.5-5.3 7.5-9.9V5.4L12 2.5zm-1.2 12.9-3.1-3.1 1.4-1.4 1.7 1.7 4.3-4.3 1.4 1.4-5.7 5.7z"/></svg>
+          </span>
+          <span id="orbitCount">已加密 · 0 张卡片</span>
         </div>
+        <p class="orbit-hint" id="orbitHint">点按图标查看详情</p>
+        <div class="orbit-pages" id="orbitPages"></div>
+      </div>
+
+      <div class="home-recent" id="homeRecent">
+        <div class="group-title">最近更新</div>
+        <div class="list-track" id="homeRows"></div>
+      </div>
+
+      <div class="list-view hidden" id="listView">
+        <div class="list-track" id="listTrack"></div>
       </div>
 
       <div class="empty-state hidden" id="homeEmpty">
-        <div class="empty-art">🗂️</div>
+        <div class="empty-art">🔑</div>
         <h3>还没有密码卡片</h3>
         <p>点击右上角「＋」添加，或从「模板库」一键创建</p>
         <button class="primary-btn" id="emptyAdd">添加第一张卡片</button>
@@ -136,10 +148,16 @@
           <div class="sr-main"><span class="sr-icon">🔒</span><span>主密码</span></div>
           <span class="sr-value" id="passcodeState">未开启</span>
         </div>
-        <div class="setting-row" id="rowAutoLock">
-          <div class="sr-main"><span class="sr-icon">⏱️</span><span>切到后台自动锁定</span></div>
-          <label class="switch"><input type="checkbox" id="swAutoLock" checked><span></span></label>
+      </div>
+      <div class="switch-tile" id="rowAutoLock">
+        <div class="st-text">
+          <h4>自动锁定</h4>
+          <p>切到后台后需要主密码解锁</p>
         </div>
+        <div class="st-ghost" aria-hidden="true">
+          <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/></svg>
+        </div>
+        <label class="switch"><input type="checkbox" id="swAutoLock" checked><span></span></label>
       </div>
       <div class="setting-group">
         <div class="group-title">数据</div>
@@ -151,7 +169,7 @@
         <div class="group-title">关于</div>
         <div class="setting-row" id="rowHelp"><div class="sr-main"><span class="sr-icon">📖</span><span>使用手册</span></div><span class="chev">›</span></div>
         <div class="setting-row" id="rowUpdate"><div class="sr-main"><span class="sr-icon">🔄</span><span>版本更新</span><i class="red-dot hidden" id="updateDot"></i></div><span class="sr-value" id="updateState">已是最新</span></div>
-        <div class="setting-row"><div class="sr-main"><span class="sr-icon">💡</span><span>版本</span></div><span class="sr-value" id="appVersion">V2.0</span></div>
+        <div class="setting-row"><div class="sr-main"><span class="sr-icon">💡</span><span>版本</span></div><span class="sr-value" id="appVersion">V3.0</span></div>
         <div class="setting-row"><div class="sr-main"><span class="sr-icon">✍️</span><span>作者</span></div><span class="sr-value author">不愿透露姓名的程同学@2026</span></div>
       </div>
     </main>
@@ -188,13 +206,32 @@
         <span style="width:36px"></span>
       </div>
       <div class="detail-scroll">
-        <div class="detail-art" id="detailArt">
-          <div class="detail-art-icon" id="detailIcon">💬</div>
-          <div class="detail-art-meta">
-            <div class="detail-art-name" id="detailName">微信</div>
-            <div class="detail-art-line" id="detailMasked">wx****88</div>
+        <div class="detail-hero-wrap">
+          <div class="detail-art" id="detailArt">
+            <div class="detail-art-icon" id="detailIcon">💬</div>
           </div>
-          <div class="detail-art-shine"></div>
+          <div class="detail-hero-text">
+            <div class="detail-art-name" id="detailName">微信</div>
+            <div class="detail-status">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 4.5 5.4v6.1c0 4.6 3.1 8.4 7.5 9.9 4.4-1.5 7.5-5.3 7.5-9.9V5.4L12 2.5zm-1.2 12.9-3.1-3.1 1.4-1.4 1.7 1.7 4.3-4.3 1.4 1.4-5.7 5.7z"/></svg>
+              <span id="detailMasked">wx****88</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-col">
+            <div class="stat-label">分类</div>
+            <div class="stat-figure" id="statCat">—</div>
+          </div>
+          <div class="stat-col">
+            <div class="stat-label">更新</div>
+            <div class="stat-figure" id="statUpdated">—</div>
+          </div>
+          <div class="stat-col">
+            <div class="stat-label">收藏</div>
+            <div class="stat-figure" id="statFav">—</div>
+          </div>
         </div>
 
         <div class="info-card">
@@ -218,18 +255,8 @@
           </div>
           <div class="divider"></div>
           <div class="info-row">
-            <div class="info-label">分类</div>
-            <div class="info-value" id="detailCategory">-</div>
-          </div>
-          <div class="divider"></div>
-          <div class="info-row">
             <div class="info-label">备注</div>
             <div class="info-value" id="detailNote">-</div>
-          </div>
-          <div class="divider"></div>
-          <div class="info-row">
-            <div class="info-label">更新</div>
-            <div class="info-value subtle" id="detailUpdated">-</div>
           </div>
         </div>
 
@@ -349,7 +376,7 @@
           <div class="help-hero-icon">📖</div>
           <div class="help-hero-body">
             <div class="help-hero-title">使用手册</div>
-            <div class="help-hero-sub">V2.0 · 操作方法与版本记录</div>
+            <div class="help-hero-sub">V3.0 · 操作方法与版本记录</div>
           </div>
         </div>
 
@@ -394,7 +421,17 @@
         <div class="help-card">
           <h4>版本更新</h4>
           <div class="log-item">
-            <span class="log-tag current">V2.0</span>
+            <span class="log-tag current">V3.0</span>
+            <ul>
+              <li>全新 Inkwell Orbit 视觉：近白纸感底色、黑色核心 + 彩色 squircle 轨道</li>
+              <li>首页改为轨道式 App 阵列，点图标进详情，左右滑动换一组</li>
+              <li>设置页改用磁贴与裁切灰影，底部换成裸图标导航</li>
+              <li>全部数字改用窄体字，颜色只留在图标与一枚绿色对勾</li>
+              <li>版本号升至 3.0</li>
+            </ul>
+          </div>
+          <div class="log-item">
+            <span class="log-tag">V2.0</span>
             <ul>
               <li>全新 Fog Stack 视觉：雾面画布、超大浅色背景字、堆叠磨砂卡片</li>
               <li>卡片改成白磨砂 + 左侧图标插画，颜色只留在图标和详情插画里</li>
@@ -540,11 +577,11 @@
 
         <div class="update-ver">
           <span class="uv-label">当前版本</span>
-          <span class="uv-right"><span class="uv-value" id="uvCurrent">V2.0</span></span>
+          <span class="uv-right"><span class="uv-value" id="uvCurrent">V3.0</span></span>
         </div>
         <div class="update-ver">
           <span class="uv-label">最新版本</span>
-          <span class="uv-right"><span class="uv-value fresh" id="uvLatest">V2.0</span><span class="badge-new hidden" id="uvBadge">NEW</span></span>
+          <span class="uv-right"><span class="uv-value fresh" id="uvLatest">V3.0</span><span class="badge-new hidden" id="uvBadge">NEW</span></span>
         </div>
         <p class="update-checked" id="updateChecked">未配置更新源（离线模式，仅比对安装包内版本）</p>
 
@@ -557,9 +594,19 @@
         </div>
 
         <div class="help-card" style="margin-top:16px">
-          <h4>V2.0 更新内容</h4>
+          <h4>V3.0 更新内容</h4>
           <div class="log-item">
-            <span class="log-tag current">V2.0</span>
+            <span class="log-tag current">V3.0</span>
+            <ul>
+              <li>全新 Inkwell Orbit 视觉：近白纸感底色、黑色核心 + 彩色 squircle 轨道</li>
+              <li>首页改为轨道式 App 阵列，点图标进详情，左右滑动换一组</li>
+              <li>设置页改用磁贴与裁切灰影，底部换成裸图标导航</li>
+              <li>全部数字改用窄体字，颜色只留在图标与一枚绿色对勾</li>
+              <li>版本号升至 3.0</li>
+            </ul>
+          </div>
+          <div class="log-item">
+            <span class="log-tag">V2.0</span>
             <ul>
               <li>全新 Fog Stack 视觉：雾面画布、超大浅色背景字、堆叠磨砂卡片</li>
               <li>卡片改成白磨砂 + 左侧图标插画，颜色只留在图标和详情插画里</li>

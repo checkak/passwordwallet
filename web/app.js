@@ -100,7 +100,7 @@
   };
 
   /* 版本更新：随包发布的“最新版本”，用于小红点与更新页 */
-  const LATEST_VERSION = '2.0';
+  const LATEST_VERSION = '3.0';
 
   /* 联网检查地址（二选一，留空 = 关闭联网检查）。
      A. GitHub Releases 推荐：填 '用户名/仓库名'，例 'cheng/passwordwallet'
@@ -492,13 +492,79 @@
     if (hint) hint.style.opacity = '0';
   }
 
-  function renderDots(total) {
-    const box = $('wheelDots');
-    box.innerHTML = '';
-    for (let i = 0; i < total; i++) {
-      const dot = document.createElement('i');
-      if (i === wheelActive) dot.className = 'on';
-      box.appendChild(dot);
+  /* Inkwell Orbit：每页最多 8 个 squircle，环绕黑色核心 */
+  const ORBIT_MAX = 8;
+  let orbitPage = 0;
+
+  function orbitSlice() {
+    const cards = visibleCards();
+    const pages = Math.max(1, Math.ceil(cards.length / ORBIT_MAX));
+    orbitPage = Math.min(orbitPage, pages - 1);
+    const start = orbitPage * ORBIT_MAX;
+    return { cards: cards.slice(start, start + ORBIT_MAX), pages, total: cards.length };
+  }
+
+  function orbitIconHTML(card) {
+    const path = brandPathOf(card);
+    if (path) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="#FFFFFF"/></svg>';
+    }
+    const name = String(card.name || '').trim();
+    const letter = /^[0-9A-Za-z]/.test(name) ? name.slice(0, 2) : name.slice(0, 1);
+    return '<span class="c-letter">' + esc(letter || '🔑') + '</span>';
+  }
+
+  function renderOrbit() {
+    const orbit = $('orbit');
+    const core = $('orbitCore');
+    orbit.querySelectorAll('.orbit-item, .orbit-spoke').forEach(n => n.remove());
+    const { cards, pages, total } = orbitSlice();
+
+    const items = cards.length > 8 ? cards.slice(0, 8) : cards;
+    const radius = 116;
+    const step = items.length > 1 ? 360 / items.length : 0;
+
+    items.forEach((card, i) => {
+      const angle = (-90 + i * step) * Math.PI / 180;
+      const x = Math.cos(angle) * radius;
+      const y = Math.sin(angle) * radius;
+
+      const spoke = document.createElement('i');
+      spoke.className = 'orbit-spoke';
+      spoke.style.transform = 'rotate(' + (angle * 180 / Math.PI) + 'deg)';
+      spoke.style.width = radius + 'px';
+      orbit.insertBefore(spoke, core);
+
+      const node = document.createElement('button');
+      node.className = 'orbit-item';
+      node.style.background = insetGradient(card);
+      node.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+      node.style.left = '0px';
+      node.style.top = '0px';
+      node.innerHTML = orbitIconHTML(card);
+      node.setAttribute('aria-label', card.name);
+      node.addEventListener('click', () => { haptic('light'); openDetail(card.id); });
+      orbit.appendChild(node);
+    });
+
+    if (!items.length) {
+      const ph = document.createElement('div');
+      ph.className = 'orbit-empty';
+      ph.textContent = '还没有卡片';
+      orbit.appendChild(ph);
+    }
+
+    $('orbitCount').textContent = '已加密 · ' + total + ' 张卡片';
+    $('orbitHint').textContent = pages > 1
+      ? '点按图标查看详情 · 左右滑动换一组'
+      : '点按图标查看详情';
+
+    const pg = $('orbitPages');
+    pg.innerHTML = '';
+    for (let i = 0; i < pages; i++) {
+      const d = document.createElement('i');
+      if (i === orbitPage) d.className = 'on';
+      pg.appendChild(d);
     }
   }
 
@@ -512,8 +578,9 @@
     node.textContent = 'password_vault · ' + day + '_' + months[d.getMonth()];
   }
 
-  /* Fog Stack：前卡 + 最多两张只露表头的后卡（优先后面待翻的卡，末页则回看前一张） */
-  function layoutWheel() {
+  /* 兼容旧调用：Orbit 版不需要逐张布局 */
+  function layoutWheel() { renderOrbit(); }
+  function __legacyLayoutWheel() {
     const stage = $('wheelTrack');
     if (!stage) return;
     const cards = Array.prototype.slice.call(stage.children);
@@ -563,63 +630,52 @@
   }
 
   function setWheelActive(i, silent) {
-    const total = $('wheelTrack').children.length;
-    if (!total) return;
-    const next = Math.max(0, Math.min(total - 1, i));
-    if (next === wheelActive) return;
-    wheelActive = next;
-    layoutWheel();
-    hideWheelHint();
-    if (!silent) haptic('light');
+    // Orbit 版没有「当前卡片」概念，保留空实现供旧代码调用
   }
 
   function renderWheel() {
-    const stage = $('wheelTrack');
-    stage.innerHTML = '';
-    const cards = visibleCards();
-    cards.forEach((c, i) => {
-      const node = cardNode(c, i);
-      node.classList.add('wheel-card');
-      stage.appendChild(node);
-    });
-    if (wheelActive > cards.length - 1) wheelActive = Math.max(0, cards.length - 1);
-    renderDots(cards.length);
-    requestAnimationFrame(layoutWheel);
+    renderOrbit();
   }
 
-  /* 手势：上滑看下一张、下滑回上一张；桌面端支持滚轮与方向键 */
+  /* 手势：左右滑动换一组 orbit；桌面端支持滚轮与方向键 */
   function bindWheelGestures() {
     const view = $('wheelView');
     let drag = null;
 
-    view.addEventListener('pointerdown', (e) => { drag = { y: e.clientY, fired: false }; });
+    function flip(dir) {
+      const pages = Math.max(1, Math.ceil(visibleCards().length / ORBIT_MAX));
+      if (pages < 2) return;
+      orbitPage = (orbitPage + dir + pages) % pages;
+      haptic('light');
+      renderOrbit();
+    }
+
+    view.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, fired: false }; });
     view.addEventListener('pointermove', (e) => {
       if (!drag || drag.fired) return;
-      const dy = e.clientY - drag.y;
-      if (Math.abs(dy) >= 34) {
-        drag.fired = true;                     // 一次拖动只切一张
-        suppressWheelClick = true;
-        setTimeout(() => { suppressWheelClick = false; }, 400);
-        setWheelActive(wheelActive + (dy < 0 ? 1 : -1));
+      const dx = e.clientX - drag.x;
+      if (Math.abs(dx) >= 40) {
+        drag.fired = true;
+        flip(dx < 0 ? 1 : -1);
       }
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
       view.addEventListener(ev, () => { drag = null; }));
 
-    let wheelLock = 0;
+    let lock = 0;
     view.addEventListener('wheel', (e) => {
-      if (Math.abs(e.deltaY) < 6) return;
+      if (Math.abs(e.deltaX) < 8 && Math.abs(e.deltaY) < 8) return;
       e.preventDefault();
       const now = Date.now();
-      if (now - wheelLock < 260) return;       // 滚轮节流
-      wheelLock = now;
-      setWheelActive(wheelActive + (e.deltaY > 0 ? 1 : -1));
+      if (now - lock < 260) return;
+      lock = now;
+      flip((e.deltaX || e.deltaY) > 0 ? 1 : -1);
     }, { passive: false });
 
     document.addEventListener('keydown', (e) => {
       if (currentTab !== 'home' || state.settings.mode !== 'wheel') return;
-      if (e.key === 'ArrowDown') setWheelActive(wheelActive + 1);
-      if (e.key === 'ArrowUp') setWheelActive(wheelActive - 1);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') flip(1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') flip(-1);
     });
   }
 
@@ -652,13 +708,16 @@
 
   function renderList() {
     const track = $('listTrack');
+    if (!track) return;
     track.innerHTML = '';
     const cards = visibleCards();
     cards.forEach(c => track.appendChild(rowNode(c)));
-    $('listHead').innerHTML = cards.length
-      ? '<p class="page-lead">' + (searchQuery ? '搜索到 ' + cards.length + ' 张卡片' : '共 ' + cards.length + ' 张卡片') +
-        ' · 点击查看账号与密码</p>'
-      : '';
+
+    const rows = $('homeRows');
+    if (rows) {
+      rows.innerHTML = '';
+      cards.slice(0, 6).forEach(c => rows.appendChild(rowNode(c)));
+    }
   }
 
   function renderHome() {
@@ -666,25 +725,29 @@
     const shown = visibleCards();
     const empty = $('homeEmpty');
     const searchEmpty = $('searchEmpty');
-    const wrap = el('.view-wrap');
+    const orbitWrap = el('.orbit-wrap');
+    const searchBox = el('.home-search');
+    const banner = $('banner');
     if (!all.length) {
       empty.classList.remove('hidden');
       searchEmpty.classList.add('hidden');
-      wrap.style.display = 'none';
-      $('wheelTrack').innerHTML = '';
-      $('listTrack').innerHTML = '';
-      renderDots(0);
+      orbitWrap.style.display = 'none';
+      searchBox.style.display = 'none';
+      banner.classList.add('hidden');
+      $('listView').classList.add('hidden');
+      renderOrbit();
     } else if (!shown.length) {
       empty.classList.add('hidden');
       searchEmpty.classList.remove('hidden');
-      wrap.style.display = 'none';
-      $('wheelTrack').innerHTML = '';
-      $('listTrack').innerHTML = '';
-      renderDots(0);
+      orbitWrap.style.display = 'none';
+      searchBox.style.display = '';
+      $('listView').classList.add('hidden');
+      renderOrbit();
     } else {
       empty.classList.add('hidden');
       searchEmpty.classList.add('hidden');
-      wrap.style.display = '';
+      orbitWrap.style.display = '';
+      searchBox.style.display = '';
       renderWheel();
       renderList();
     }
@@ -1033,6 +1096,9 @@
     if (!card) return;
     activeCardId = id;
     $('detailArt').style.background = insetGradient(card);
+    $('statCat').textContent = card.cat || '其他';
+    $('statUpdated').textContent = fmtTime(card.updatedAt);
+    $('statFav').textContent = card.favorite ? '已收藏' : '未收藏';
     const bpath = brandPathOf(card);
     if (bpath) {
       $('detailIcon').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
@@ -1043,9 +1109,7 @@
     $('detailName').textContent = card.name;
     $('detailMasked').textContent = maskAccount(card.account);
     $('detailAccount').textContent = card.account || '—';
-    $('detailCategory').textContent = card.cat || '其他';
     $('detailNote').textContent = card.note || '—';
-    $('detailUpdated').textContent = fmtTime(card.updatedAt);
     $('detailPassword').textContent = maskPassword(card.password);
     $('detailPassword').dataset.revealed = '0';
     $('detailFav').textContent = card.favorite ? '★ 已收藏' : '☆ 收藏';
@@ -1395,8 +1459,10 @@
       return '<div class="tpl-icon brand" style="background:' + insetGradient(t) + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="#FFFFFF"/></svg></div>';
     }
-    return '<div class="tpl-icon" style="background:' + grad(t.color) + '">' +
-      esc(t.glyph) + '</div>';
+    const nm = String(t.name || '').trim();
+    const letter = /^[0-9A-Za-z]/.test(nm) ? nm.slice(0, 2) : nm.slice(0, 1);
+    return '<div class="tpl-icon" style="background:' + insetGradient(t) + '">' +
+      '<span class="c-letter">' + esc(letter) + '</span></div>';
   }
 
   function renderTemplates(keyword) {
