@@ -100,7 +100,7 @@
   };
 
   /* 版本更新：随包发布的“最新版本”，用于小红点与更新页 */
-  const LATEST_VERSION = '1.2';
+  const LATEST_VERSION = '2.0';
 
   /* 联网检查地址（二选一，留空 = 关闭联网检查）。
      A. GitHub Releases 推荐：填 '用户名/仓库名'，例 'cheng/passwordwallet'
@@ -426,44 +426,50 @@
     return map[card.brand || card.name] || '';
   }
 
+  /* 图标渐变 inset：品牌色作为卡内唯一的颜色载体 */
+  function insetGradient(card) {
+    const c = card.color || ['#C9D8CF', '#9FB5A8'];
+    return 'linear-gradient(135deg,' + c[0] + ' 0%,' + c[1] + ' 100%)';
+  }
+
   function iconHTML(card) {
     const path = brandPathOf(card);
+    const bg = insetGradient(card);
     if (path) {
-      return '<div class="c-icon brand">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg>' +
+      return '<div class="c-icon" style="background:' + bg + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="#FFFFFF"/></svg>' +
         '</div>';
     }
     const name = String(card.name || '').trim();
     const letter = /^[\x00-\x7F]/.test(name) ? name.slice(0, 2) : name.slice(0, 1);
-    return '<div class="c-icon"><span class="c-letter">' + esc(letter || '🔑') + '</span></div>';
+    return '<div class="c-icon" style="background:' + bg + '">' +
+      '<span class="c-letter">' + esc(letter || '🔑') + '</span></div>';
   }
 
   function cardNode(card, index) {
     const node = document.createElement('button');
     node.className = 'card';
     node.dataset.id = card.id;
-    node.style.background = grad(card.color);
-    // 阴影取卡片主色（深色端），只往右下投，避免灰色/黑色暗框
-    const base = hexToRgb((card.color && card.color[1]) || '#0B5FE0');
-    node.style.setProperty('--sh', 'rgba(' + base.r + ',' + base.g + ',' + base.b + ',.42)');
-    node.style.setProperty('--brand', (card.color && card.color[1]) || '#0B5FE0');
-    node.style.setProperty('--icon-color', contrastOn((card.color && card.color[1]) || '#0B5FE0'));
     node.innerHTML =
-      iconHTML(card) +
-      '<div class="c-main">' +
-        '<div class="c-name">' + esc(card.name) + '</div>' +
-        '<div class="c-line">' +
-          '<div class="c-row">' +
-            '<span class="c-tag">账号</span>' +
-            '<span class="c-account">' + esc(maskAccount(card.account)) + '</span>' +
-          '</div>' +
-          '<div class="c-row">' +
-            '<span class="c-tag">密码</span>' +
-            '<span class="pw">' + maskPassword(card.password) + '</span>' +
-          '</div>' +
+      '<div class="card-header">' +
+        iconHTML(card) +
+        '<div class="c-main">' +
+          '<div class="c-name">' + esc(card.name) + '</div>' +
+          '<div class="c-meta">' + esc(card.cat || '其他') + ' · ' +
+            (card.favorite ? 'saved' : 'card_' + String(index + 1).padStart(2, '0')) + '</div>' +
         '</div>' +
+        '<span class="c-dots">•••</span>' +
       '</div>' +
-      (card.favorite ? '<div class="c-star">★</div>' : '');
+      '<div class="c-line">' +
+        '<div class="c-row">' +
+          '<span class="c-tag">账号</span>' +
+          '<span class="c-account">' + esc(maskAccount(card.account)) + '</span>' +
+        '</div>' +
+        '<div class="c-row">' +
+          '<span class="c-tag">密码</span>' +
+          '<span class="pw">' + maskPassword(card.password) + '</span>' +
+        '</div>' +
+      '</div>';
     node.dataset.index = String(index);
     node.addEventListener('click', () => {
       if (suppressWheelClick) return;          // 刚滑动过，交给手势处理
@@ -496,38 +502,59 @@
     }
   }
 
+  /* Fog Stack 角落小字：password_vault · 28_nov */
+  function updateHeaderCaption() {
+    const node = $('headerCaption');
+    if (!node) return;
+    const d = new Date();
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    const day = String(d.getDate()).padStart(2, '0');
+    node.textContent = 'password_vault · ' + day + '_' + months[d.getMonth()];
+  }
+
+  /* Fog Stack：前卡 + 最多两张只露表头的后卡（优先后面待翻的卡，末页则回看前一张） */
   function layoutWheel() {
     const stage = $('wheelTrack');
     if (!stage) return;
     const cards = Array.prototype.slice.call(stage.children);
     if (!cards.length) return;
     const h = stage.clientHeight || 520;
-    const cardH = cards[0].offsetHeight || 108;
-    const n = cards.length;
+    const front = cards[wheelActive];
+    const frontH = (front && front.offsetHeight) || 156;
+    const top = Math.max(110, Math.min((h - frontH) / 2 - 18, h - frontH - 40));
 
-    // 卡片扇形间距：张数多时自动压缩
-    const pitch = Math.max(96, Math.min(124, (h - cardH - 56) / Math.max(1, n - 1)));
-    const totalSpan = (n - 1) * pitch + cardH;
-    // 选中卡片锚在容器 40% 高度处（偏上，给右侧提示留白）
-    const anchor = Math.round(h * 0.32);
-    const centerY = anchor;                    // 选中卡片中心
-    const shift = -wheelActive * pitch;        // 让选中卡片落在锚点
+    // 角色队列：active 在前，其余后卡按「下一张 → 再下一张 → 上一张」补齐
+    const order = [wheelActive];
+    [wheelActive + 1, wheelActive + 2, wheelActive - 1, wheelActive - 2].forEach(i => {
+      if (i >= 0 && i < cards.length && order.indexOf(i) < 0 && order.length < 3) order.push(i);
+    });
 
     cards.forEach((node, i) => {
-      const d = i - wheelActive;
-      const ad = Math.abs(d);
-      const baseY = centerY + i * pitch + shift;
-      const ty = Math.max(-cardH, baseY - cardH / 2);   // 越界后裁掉
-      const tx = Math.min(20, ad * 6);         // 越远越往右探出（左轮扇形）
-      const rot = Math.min(4.5, ad * 1.6);     // 轻微倾斜
-      const sc = d === 0 ? 1.03 : 1 - Math.min(ad, 4) * 0.028;
-      const op = ad > 4 ? 0 : Math.max(0.28, 1 - ad * 0.16);
-
-      node.style.transform = 'translate(' + tx + 'px, ' + ty + 'px) rotate(' + rot + 'deg) scale(' + sc.toFixed(3) + ')';
-      node.style.opacity = op.toFixed(2);
-      node.style.zIndex = String(200 - ad);
-      node.classList.toggle('is-active', d === 0);
-      node.style.pointerEvents = ad > 4 ? 'none' : 'auto';
+      node.classList.remove('is-back', 'is-back1', 'is-back2', 'is-front');
+      const slot = order.indexOf(i);
+      if (slot === 0) {
+        node.classList.add('is-front');
+        node.style.maxHeight = '';
+        node.style.transform = 'translateY(' + top + 'px) scale(1)';
+        node.style.opacity = '1';
+        node.style.zIndex = '30';
+        node.style.pointerEvents = 'auto';
+      } else if (slot === 1 || slot === 2) {
+        const first = slot === 1;
+        node.classList.add('is-back', first ? 'is-back1' : 'is-back2');
+        node.style.maxHeight = '56px';
+        node.style.transform = 'translateY(' + (top - (first ? 52 : 86)) + 'px) scale(' +
+          (first ? '0.94' : '0.88') + ')';
+        node.style.opacity = first ? '0.6' : '0.35';
+        node.style.zIndex = first ? '20' : '10';
+        node.style.pointerEvents = 'none';
+      } else {
+        node.style.maxHeight = '64px';
+        node.style.transform = 'translateY(' + (top - 86) + 'px) scale(.88)';
+        node.style.opacity = '0';
+        node.style.zIndex = '5';
+        node.style.pointerEvents = 'none';
+      }
     });
 
     Array.prototype.forEach.call($('wheelDots').children, (dot, i) => {
@@ -600,8 +627,8 @@
     const path = brandPathOf(card);
     const brand = (card.color && card.color[1]) || '#0B5FE0';
     if (path) {
-      return '<div class="row-icon brand" style="--brand:' + brand + '">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg></div>';
+      return '<div class="row-icon brand" style="background:' + insetGradient(card) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="#FFFFFF"/></svg></div>';
     }
     const name = String(card.name || '').trim();
     const letter = /^[\x00-\x7F]/.test(name) ? name.slice(0, 2) : name.slice(0, 1);
@@ -698,17 +725,10 @@
       if (!list.length) return;
       const block = document.createElement('div');
       block.className = 'cat-block';
-      const color = CAT_COLORS[cat] || CAT_COLORS['其他'];
-      const rgb = hexToRgb(color);
-      const tint = 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',.13)';
       block.innerHTML =
         '<div class="cat-head">' +
-          '<span class="cat-name" style="color:' + color + ';background:' + tint + '">' +
-            '<i class="cat-dot"></i>' + esc(cat) +
-          '</span>' +
-          '<span class="cat-count" style="color:' + color + ';background:' + tint + '">' +
-            list.length +
-          '</span>' +
+          '<span class="cat-name"><i class="cat-dot"></i>' + esc(cat) + '</span>' +
+          '<span class="cat-count">' + String(list.length).padStart(2, '0') + '</span>' +
         '</div>' +
         '<div class="cat-items"></div>';
       const items = el('.cat-items', block);
@@ -1012,8 +1032,14 @@
     const card = cardById(id);
     if (!card) return;
     activeCardId = id;
-    $('detailArt').style.background = grad(card.color);
-    $('detailIcon').textContent = card.glyph || '🔑';
+    $('detailArt').style.background = insetGradient(card);
+    const bpath = brandPathOf(card);
+    if (bpath) {
+      $('detailIcon').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+        bpath + '" fill="#FFFFFF"/></svg>';
+    } else {
+      $('detailIcon').textContent = card.glyph || '🔑';
+    }
     $('detailName').textContent = card.name;
     $('detailMasked').textContent = maskAccount(card.account);
     $('detailAccount').textContent = card.account || '—';
@@ -1023,6 +1049,11 @@
     $('detailPassword').textContent = maskPassword(card.password);
     $('detailPassword').dataset.revealed = '0';
     $('detailFav').textContent = card.favorite ? '★ 已收藏' : '☆ 收藏';
+    const idx = state.cards.findIndex(c => c.id === id);
+    const d = new Date();
+    const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    $('detailCaption').textContent =
+      'card_' + String(idx + 1).padStart(2, '0') + ' · ' + String(d.getDate()).padStart(2, '0') + '_' + months[d.getMonth()];
     openOverlay('detailOverlay');
   }
 
@@ -1205,12 +1236,21 @@
   }
 
   function updatePreview() {
-    $('previewCard').style.background = grad(form.color);
-    $('previewIcon').textContent = form.glyph || '🔑';
+    $('previewCard').style.background = '';
+    $('previewIcon').style.background = insetGradient(form);
+    const bp = (window.BRAND_ICONS || {})[form.name];
+    if (bp) {
+      $('previewIcon').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
+        bp + '" fill="#FFFFFF"/></svg>';
+    } else {
+      const nm = String(form.name || '').trim();
+      const letter = /^[\x00-\x7F]/.test(nm) ? nm.slice(0, 2) : nm.slice(0, 1);
+      $('previewIcon').textContent = letter || form.glyph || '🔑';
+    }
     $('previewName').textContent = form.name || '应用名称';
-    const acc = form.account ? maskAccount(form.account) : '账号';
-    const pw = form.password ? maskPassword(form.password) : '密码';
-    $('previewLine').textContent = acc + ' · ' + pw;
+    const acc = form.account ? maskAccount(form.account) : '—';
+    const pw = form.password ? maskPassword(form.password) : '—';
+    $('previewLine').textContent = '账号 ' + acc + '  ·  密码 ' + pw;
     updateStrength(form.password);
   }
 
@@ -1352,8 +1392,8 @@
     const path = (window.BRAND_ICONS || {})[t.name];
     const deep = (t.color && t.color[1]) || '#0B5FE0';
     if (path) {
-      return '<div class="tpl-icon brand" style="--brand:' + deep + '">' +
-        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '"/></svg></div>';
+      return '<div class="tpl-icon brand" style="background:' + insetGradient(t) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="#FFFFFF"/></svg></div>';
     }
     return '<div class="tpl-icon" style="background:' + grad(t.color) + '">' +
       esc(t.glyph) + '</div>';
@@ -1714,6 +1754,7 @@
 
     renderAll();
     switchTab('home');
+    updateHeaderCaption();
 
     if (hasBridge) {
       try {

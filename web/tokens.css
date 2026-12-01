@@ -1,0 +1,137 @@
+/* ============================================================
+ * Fog Stack · Design Tokens
+ * 唯一来源：DESIGN.md（stringers.io/styles/cards/fog-stack.md）
+ * 所有界面样式只允许引用这里的变量，不再写死颜色/字号/圆角。
+ * ========================================================== */
+
+:root {
+  /* ---------- 颜色 · 浅色 ---------- */
+  --fm-canvas: #E9EBEC;
+  --fm-fog-deep: #D9DDDE;
+  --fm-card: #FFFFFF;
+  --fm-card-frost: rgba(255, 255, 255, .72);
+  --fm-card-border: #FFFFFF;
+  --fm-hairline: #E3E5E6;
+  --fm-ink: #1C1D1F;
+  --fm-text: #3A3C3F;
+  --fm-secondary: #8C9093;
+  --fm-tertiary: #AEB2B5;
+  --fm-ghost: rgba(28, 29, 31, .08);
+  --fm-ink-inverse: #FFFFFF;
+
+  /* ---------- 语义色 ---------- */
+  --fm-bg: var(--fm-canvas);
+  --fm-surface: var(--fm-card-frost);
+  --fm-surface-solid: var(--fm-card);
+  --fm-line: var(--fm-hairline);
+  --fm-shadow: 0 24px 24px rgba(28, 29, 31, .06), 0 2px 6px rgba(28, 29, 31, .04);
+  --fm-shadow-soft: 0 12px 24px rgba(28, 29, 31, .05);
+
+  /* ---------- 渐变 inset（唯一的颜色来源） ---------- */
+  --fm-inset-sage: linear-gradient(135deg, #C9D8CF 0%, #9FB5A8 100%);
+  --fm-inset-oat: linear-gradient(135deg, #EFE6D8 0%, #D8C6AC 100%);
+  --fm-inset-milk: linear-gradient(135deg, #E8DCCF 0%, #B99A7E 100%);
+  --fm-inset-blush: linear-gradient(135deg, #F1E2DE 0%, #D7B9B1 100%);
+  --fm-inset-mist: linear-gradient(135deg, #E4EAEE 0%, #B9C6CF 100%);
+
+  /* ---------- 字体 ---------- */
+  --fm-font-sans: -apple-system, "SF Pro Text", "SF Pro Display", "PingFang SC", "Helvetica Neue", system-ui, sans-serif;
+  --fm-font-mono: "SF Mono", ui-monospace, Menlo, "PingFang SC", monospace;
+
+  /* ---------- 字号 / 行高 / 字距 ---------- */
+  --fm-ghost-size: 200px;
+  --fm-ghost-weight: 900;
+  --fm-ghost-lh: .85;
+  --fm-ghost-ls: -6px;
+
+  --fm-title-size: 32px;
+  --fm-title-weight: 400;
+  --fm-title-lh: 1.1;
+  --fm-title-ls: -.8px;
+
+  --fm-hero-size: 64px;
+  --fm-hero-weight: 300;
+  --fm-hero-lh: 1;
+  --fm-hero-ls: -2px;
+
+  --fm-card-title-size: 22px;
+  --fm-card-title-weight: 500;
+  --fm-card-title-lh: 1.15;
+  --fm-card-title-ls: -.3px;
+
+  --fm-handle-size: 16px;
+  --fm-handle-weight: 500;
+  --fm-handle-lh: 1.2;
+
+  --fm-body-size: 16px;
+  --fm-body-weight: 400;
+  --fm-body-lh: 1.45;
+
+  --fm-meta-size: 14px;
+  --fm-meta-weight: 400;
+  --fm-meta-lh: 1.3;
+
+  --fm-mono-size: 12px;
+  --fm-mono-weight: 400;
+  --fm-mono-lh: 1.25;
+  --fm-mono-ls: .2px;
+
+  --fm-mono-figure-size: 13px;
+  --fm-mono-figure-weight: 500;
+
+  /* ---------- 圆角 ---------- */
+  --fm-r-chip: 9999px;
+  --fm-r-inset: 22px;
+  --fm-r-card: 30px;
+  --fm-r-pane: 26px;
+  --fm-r-full: 9999px;
+  --fm-r-tile: 18px;
+
+  /* ---------- 间距 ---------- */
+  --fm-margin: 20px;
+  --fm-card-padding: 14px;
+  --fm-stack-peek: 18px;
+  --fm-stack-scale: .94;
+  --fm-gap: 14px;
+  --fm-section-gap: 28px;
+
+  /* ---------- 堆叠 ---------- */
+  --fm-back1-scale: .94;
+  --fm-back2-scale: .88;
+  --fm-back1-opacity: .6;
+  --fm-back2-opacity: .35;
+  --fm-back1-shift: -18px;
+  --fm-back2-shift: -32px;
+
+  /* ---------- 系统 ---------- */
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --fm-tabbar-h: 64px;
+  --fm-tabbar-inset: 20px;
+}
+
+/* ---------- 深色 ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fm-canvas: #17181A;
+    --fm-fog-deep: #202224;
+    --fm-card: #26282B;
+    --fm-card-frost: rgba(38, 40, 43, .72);
+    --fm-card-border: rgba(255, 255, 255, .12);
+    --fm-hairline: #2F3235;
+    --fm-ink: #F1F2F3;
+    --fm-text: #D3D5D7;
+    --fm-secondary: #8D9195;
+    --fm-tertiary: #62666A;
+    --fm-ghost: rgba(255, 255, 255, .06);
+    --fm-ink-inverse: #17181A;
+    --fm-shadow: 0 24px 24px rgba(0, 0, 0, .28), 0 2px 6px rgba(0, 0, 0, .18);
+    --fm-shadow-soft: 0 12px 24px rgba(0, 0, 0, .22);
+  }
+}
+
+/* Android WebView 不做 edge-to-edge，安全区由原生状态栏占位 */
+html.android {
+  --safe-t: 10px;
+  --safe-b: 10px;
+}
