@@ -1,0 +1,68 @@
+/* ============================================================
+ * 3D 卡片画廊（移植 DySkin 的 3D 好友画廊效果）
+ * CATransform3D rotate/scale/translate → CSS perspective 等价实现
+ * ========================================================== */
+.orbit-wrap { margin-left: calc(-1 * var(--io-margin)); margin-right: calc(-1 * var(--io-margin)); }
+.coverflow {
+  position: absolute; inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 42%;
+  transform-style: preserve-3d;
+  touch-action: none;
+}
+
+.cf-card {
+  position: absolute; left: 50%; top: 46%;
+  width: 208px; height: 278px;
+  margin: -139px 0 0 -104px;
+  border-radius: 30px;
+  transform-style: preserve-3d;
+  transition: transform .42s cubic-bezier(.22, .9, .24, 1), opacity .3s ease;
+  will-change: transform, opacity;
+  cursor: pointer;
+  background: transparent;
+}
+.coverflow.dragging .cf-card { transition: none; }
+
+.cf-face {
+  position: absolute; inset: 0;
+  border-radius: 30px;
+  padding: 20px 18px;
+  display: flex; flex-direction: column; align-items: center;
+  color: #fff;
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(11, 11, 12, .26), 0 2px 8px rgba(11, 11, 12, .12);
+}
+.cf-face::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(120% 90% at 80% 0%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 62%);
+}
+.cf-icon {
+  width: 92px; height: 92px; border-radius: 24px;
+  margin-top: 18px;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, .96);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, .18);
+}
+.cf-icon svg { width: 50px; height: 50px; }
+.cf-icon .c-letter { font-size: 40px; font-weight: 700; }
+.cf-name {
+  margin-top: 16px;
+  font-size: 20px; font-weight: 700; letter-spacing: -.4px;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cf-sub {
+  margin-top: 5px; font-size: 12px; opacity: .82; letter-spacing: .2px;
+  max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.cf-foot {
+  position: absolute; left: 18px; right: 18px; bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; opacity: .9; font-weight: 600;
+}
+.cf-foot .cf-dot { opacity: .8; }
+
+/* 画廊下方的提示与页码 */
+.orbit-wrap .orbit-status { bottom: 42px; }
+.orbit-wrap .orbit-hint { bottom: 20px; }
+.orbit-wrap .orbit-pages { bottom: 2px; }

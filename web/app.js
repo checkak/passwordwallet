@@ -100,7 +100,7 @@
   };
 
   /* 版本更新：随包发布的“最新版本”，用于小红点与更新页 */
-  const LATEST_VERSION = '3.1';
+  const LATEST_VERSION = '3.2';
 
   /* 联网检查地址（二选一，留空 = 关闭联网检查）。
      A. GitHub Releases 推荐：填 '用户名/仓库名'，例 'cheng/passwordwallet'
@@ -492,80 +492,90 @@
     if (hint) hint.style.opacity = '0';
   }
 
-  /* Inkwell Orbit：每页最多 8 个 squircle，环绕黑色核心 */
-  const ORBIT_MAX = 8;
-  let orbitPage = 0;
+  /* ============================================================
+   * 3D 卡片画廊：中心卡片 + 左右透视卡片（移植 3D 好友画廊）
+   * ========================================================== */
+  const CF_SPACING = 152;   // 横向间距
+  const CF_ANGLE = 34;      // 每级旋转角（度）
+  const CF_DEPTH = 118;     // 每级纵深
+  let cfActive = 0;
+  let cfFloat = 0;
+  let cfDrag = null;
 
-  function orbitSlice() {
-    const cards = visibleCards();
-    const pages = Math.max(1, Math.ceil(cards.length / ORBIT_MAX));
-    orbitPage = Math.min(orbitPage, pages - 1);
-    const start = orbitPage * ORBIT_MAX;
-    return { cards: cards.slice(start, start + ORBIT_MAX), pages, total: cards.length };
-  }
-
-  function orbitIconHTML(card) {
+  function cfNode(card, index) {
+    const node = document.createElement('button');
+    node.className = 'cf-card';
+    node.dataset.index = String(index);
     const path = brandPathOf(card);
+    const deep = (card.color && card.color[1]) || '#7C5CFF';
+    let glyph;
     if (path) {
-      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="#FFFFFF"/></svg>';
+      glyph = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + path + '" fill="' + deep + '"/></svg>';
+    } else {
+      const nm = String(card.name || '').trim();
+      const letter = /^[0-9A-Za-z]/.test(nm) ? nm.slice(0, 2) : nm.slice(0, 1);
+      glyph = '<span class="c-letter" style="color:' + deep + '">' + esc(letter || '🔑') + '</span>';
     }
-    const name = String(card.name || '').trim();
-    const letter = /^[0-9A-Za-z]/.test(name) ? name.slice(0, 2) : name.slice(0, 1);
-    return '<span class="c-letter">' + esc(letter || '🔑') + '</span>';
+    node.innerHTML =
+      '<div class="cf-face" style="background:' + insetGradient(card) + '">' +
+        '<div class="cf-icon">' + glyph + '</div>' +
+        '<div class="cf-name">' + esc(card.name) + '</div>' +
+        '<div class="cf-sub">' + esc(maskAccount(card.account)) + '</div>' +
+        '<div class="cf-foot"><span>' + esc(card.cat || '其他') + '</span>' +
+          '<span>点击进入 ›</span></div>' +
+      '</div>';
+    node.addEventListener('click', () => {
+      if (cfDrag && cfDrag.moved) return;
+      if (Math.abs(index - cfActive) < 0.5) { haptic('light'); openDetail(card.id); }
+      else { cfActive = index; cfFloat = index; layoutCoverflow(); haptic('light'); }
+    });
+    return node;
   }
 
-  function renderOrbit() {
-    const orbit = $('orbit');
-    const core = $('orbitCore');
-    orbit.querySelectorAll('.orbit-item, .orbit-spoke').forEach(n => n.remove());
-    const { cards, pages, total } = orbitSlice();
-
-    const items = cards.length > 8 ? cards.slice(0, 8) : cards;
-    const radius = 128;
-    const step = items.length > 1 ? 360 / items.length : 0;
-
-    items.forEach((card, i) => {
-      const angle = (-90 + i * step) * Math.PI / 180;
-      const x = Math.cos(angle) * radius;
-      const y = Math.sin(angle) * radius;
-
-      const spoke = document.createElement('i');
-      spoke.className = 'orbit-spoke';
-      spoke.style.transform = 'rotate(' + (angle * 180 / Math.PI) + 'deg)';
-      spoke.style.width = radius + 'px';
-      orbit.insertBefore(spoke, core);
-
-      const node = document.createElement('button');
-      node.className = 'orbit-item';
-      node.style.background = insetGradient(card);
-      node.style.transform = 'translate(' + x + 'px,' + y + 'px)';
-      node.style.left = '0px';
-      node.style.top = '0px';
-      node.innerHTML = orbitIconHTML(card);
-      node.setAttribute('aria-label', card.name);
-      node.addEventListener('click', () => { haptic('light'); openDetail(card.id); });
-      orbit.appendChild(node);
+  function layoutCoverflow() {
+    const box = $('coverflow');
+    if (!box) return;
+    const nodes = Array.prototype.slice.call(box.children);
+    nodes.forEach((node, i) => {
+      const d = i - cfFloat;
+      const ad = Math.abs(d);
+      const x = d * CF_SPACING;
+      const z = -Math.min(ad, 3) * CF_DEPTH;
+      const ry = -d * CF_ANGLE;
+      const sc = 1 - Math.min(ad, 3) * 0.045;
+      node.style.transform = 'translate3d(' + x + 'px, 0, ' + z + 'px) rotateY(' + ry + 'deg) scale(' + sc + ')';
+      node.style.opacity = ad > 3.2 ? '0' : String(Math.max(0.15, 1 - Math.min(ad, 3) * 0.26));
+      node.style.zIndex = String(100 - Math.round(ad * 10));
+      node.style.pointerEvents = ad > 3.2 ? 'none' : 'auto';
+      node.classList.toggle('is-center', ad < 0.5);
     });
+    Array.prototype.forEach.call($('orbitPages').children, (dot, i) => {
+      dot.classList.toggle('on', i === cfActive);
+    });
+  }
 
-    if (!items.length) {
-      const ph = document.createElement('div');
-      ph.className = 'orbit-empty';
-      ph.textContent = '还没有卡片';
-      orbit.appendChild(ph);
-    }
+  function renderCoverflow() {
+    const box = $('coverflow');
+    if (!box) return;
+    box.innerHTML = '';
+    const cards = visibleCards();
+    if (cfActive > cards.length - 1) cfActive = Math.max(0, cards.length - 1);
+    cfFloat = cfActive;
+    cards.forEach((c, i) => box.appendChild(cfNode(c, i)));
 
-    $('orbitCount').textContent = '已加密 · ' + total + ' 张卡片';
-    $('orbitHint').textContent = pages > 1
-      ? '点按图标查看详情 · 左右滑动换一组'
-      : '点按图标查看详情';
+    $('orbitCount').textContent = '已加密 · ' + cards.length + ' 张卡片';
+    $('orbitHint').textContent = cards.length > 1
+      ? '← 左右滑动切换 · 点中间卡片查看详情 →'
+      : '点中间卡片查看详情';
 
     const pg = $('orbitPages');
     pg.innerHTML = '';
-    for (let i = 0; i < pages; i++) {
+    cards.forEach((c, i) => {
       const d = document.createElement('i');
-      if (i === orbitPage) d.className = 'on';
+      if (i === cfActive) d.className = 'on';
       pg.appendChild(d);
-    }
+    });
+    requestAnimationFrame(layoutCoverflow);
   }
 
   /* Fog Stack 角落小字：password_vault · 28_nov */
@@ -578,107 +588,67 @@
     node.textContent = 'password_vault · ' + day + '_' + months[d.getMonth()];
   }
 
-  /* 兼容旧调用：Orbit 版不需要逐张布局 */
-  function layoutWheel() { renderOrbit(); }
-  function __legacyLayoutWheel() {
-    const stage = $('wheelTrack');
-    if (!stage) return;
-    const cards = Array.prototype.slice.call(stage.children);
-    if (!cards.length) return;
-    const h = stage.clientHeight || 520;
-    const front = cards[wheelActive];
-    const frontH = (front && front.offsetHeight) || 156;
-    const top = Math.max(110, Math.min((h - frontH) / 2 - 18, h - frontH - 40));
-
-    // 角色队列：active 在前，其余后卡按「下一张 → 再下一张 → 上一张」补齐
-    const order = [wheelActive];
-    [wheelActive + 1, wheelActive + 2, wheelActive - 1, wheelActive - 2].forEach(i => {
-      if (i >= 0 && i < cards.length && order.indexOf(i) < 0 && order.length < 3) order.push(i);
-    });
-
-    cards.forEach((node, i) => {
-      node.classList.remove('is-back', 'is-back1', 'is-back2', 'is-front');
-      const slot = order.indexOf(i);
-      if (slot === 0) {
-        node.classList.add('is-front');
-        node.style.maxHeight = '';
-        node.style.transform = 'translateY(' + top + 'px) scale(1)';
-        node.style.opacity = '1';
-        node.style.zIndex = '30';
-        node.style.pointerEvents = 'auto';
-      } else if (slot === 1 || slot === 2) {
-        const first = slot === 1;
-        node.classList.add('is-back', first ? 'is-back1' : 'is-back2');
-        node.style.maxHeight = '56px';
-        node.style.transform = 'translateY(' + (top - (first ? 52 : 86)) + 'px) scale(' +
-          (first ? '0.94' : '0.88') + ')';
-        node.style.opacity = first ? '0.6' : '0.35';
-        node.style.zIndex = first ? '20' : '10';
-        node.style.pointerEvents = 'none';
-      } else {
-        node.style.maxHeight = '64px';
-        node.style.transform = 'translateY(' + (top - 86) + 'px) scale(.88)';
-        node.style.opacity = '0';
-        node.style.zIndex = '5';
-        node.style.pointerEvents = 'none';
-      }
-    });
-
-    Array.prototype.forEach.call($('wheelDots').children, (dot, i) => {
-      dot.classList.toggle('on', i === wheelActive);
-    });
-  }
-
+  function layoutWheel() { layoutCoverflow(); }
   function setWheelActive(i, silent) {
-    // Orbit 版没有「当前卡片」概念，保留空实现供旧代码调用
+    const total = $('coverflow').children.length;
+    if (!total) return;
+    cfActive = Math.max(0, Math.min(total - 1, i));
+    cfFloat = cfActive;
+    layoutCoverflow();
+    if (!silent) haptic('light');
   }
 
-  function renderWheel() {
-    renderOrbit();
-  }
+  function renderWheel() { renderCoverflow(); }
 
-  /* 手势：左右滑动换一组 orbit；桌面端支持滚轮与方向键 */
+  /* 手势：左右拖拽卡片画廊，松手吸附到最近一张；桌面端支持滚轮与方向键 */
   function bindWheelGestures() {
     const view = $('wheelView');
-    let drag = null;
+    const box = $('coverflow');
+    if (!view || !box) return;
 
-    function flip(dir) {
-      const pages = Math.max(1, Math.ceil(visibleCards().length / ORBIT_MAX));
-      if (pages < 2) return;
-      orbitPage = (orbitPage + dir + pages) % pages;
-      haptic('light');
-      renderOrbit();
+    function clampFloat(v) {
+      const n = box.children.length;
+      return Math.max(-0.9, Math.min(n - 1 + 0.9, v));
     }
 
-    view.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, fired: false }; });
+    view.addEventListener('pointerdown', (e) => {
+      if (!box.children.length) return;
+      cfDrag = { x: e.clientX, start: cfActive, moved: false };
+      box.classList.add('dragging');
+    });
     view.addEventListener('pointermove', (e) => {
-      if (!drag || drag.fired) return;
-      const dx = e.clientX - drag.x;
-      if (Math.abs(dx) >= 40) {
-        drag.fired = true;
-        flip(dx < 0 ? 1 : -1);
-      }
+      if (!cfDrag) return;
+      const dx = e.clientX - cfDrag.x;
+      if (Math.abs(dx) > 4) cfDrag.moved = true;
+      cfFloat = clampFloat(cfDrag.start - dx / CF_SPACING);
+      layoutCoverflow();
     });
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev =>
-      view.addEventListener(ev, () => { drag = null; }));
+      view.addEventListener(ev, () => {
+        if (!cfDrag) return;
+        box.classList.remove('dragging');
+        cfActive = Math.max(0, Math.min(box.children.length - 1, Math.round(cfFloat)));
+        cfFloat = cfActive;
+        layoutCoverflow();
+        setTimeout(() => { cfDrag = null; }, 30);
+      }));
 
     let lock = 0;
     view.addEventListener('wheel', (e) => {
       if (Math.abs(e.deltaX) < 8 && Math.abs(e.deltaY) < 8) return;
       e.preventDefault();
       const now = Date.now();
-      if (now - lock < 260) return;
+      if (now - lock < 280) return;
       lock = now;
-      flip((e.deltaX || e.deltaY) > 0 ? 1 : -1);
+      setWheelActive(cfActive + ((e.deltaX || e.deltaY) > 0 ? 1 : -1));
     }, { passive: false });
 
     document.addEventListener('keydown', (e) => {
       if (currentTab !== 'home' || state.settings.mode !== 'wheel') return;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') flip(1);
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') flip(-1);
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') setWheelActive(cfActive + 1);
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') setWheelActive(cfActive - 1);
     });
   }
-
   function rowIconHTML(card) {
     const path = brandPathOf(card);
     const brand = (card.color && card.color[1]) || '#0B5FE0';
@@ -735,14 +705,14 @@
       searchBox.style.display = 'none';
       banner.classList.add('hidden');
       $('listView').classList.add('hidden');
-      renderOrbit();
+      renderCoverflow();
     } else if (!shown.length) {
       empty.classList.add('hidden');
       searchEmpty.classList.remove('hidden');
       orbitWrap.style.display = 'none';
       searchBox.style.display = '';
       $('listView').classList.add('hidden');
-      renderOrbit();
+      renderCoverflow();
     } else {
       empty.classList.add('hidden');
       searchEmpty.classList.add('hidden');
@@ -758,7 +728,8 @@
 
   const MODE_ICONS = {
     list: '<svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    wheel: '<svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>'
+    wheel: '<svg viewBox="0 0 24 24" width="21" height="21"><path d="M4 15l7-6 9 8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    cards: '<svg viewBox="0 0 24 24" width="21" height="21"><rect x="3" y="6" width="10" height="14" rx="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
   };
 
   function setMode(mode, silent) {
@@ -766,8 +737,8 @@
     $('wheelView').classList.toggle('hidden', mode !== 'wheel');
     $('listView').classList.toggle('hidden', mode !== 'list');
     // 按钮显示的是「切过去的模式」
-    $('btnModeLabel').textContent = mode === 'wheel' ? '列表' : '轮盘';
-    $('btnModeIcon').innerHTML = mode === 'wheel' ? MODE_ICONS.list : MODE_ICONS.wheel;
+    $('btnModeLabel').textContent = mode === 'wheel' ? '列表' : '卡片';
+    $('btnModeIcon').innerHTML = mode === 'wheel' ? MODE_ICONS.list : MODE_ICONS.cards;
     if (!silent) { haptic('light'); persist(); }
     if (mode === 'wheel') requestAnimationFrame(layoutWheel);
   }
