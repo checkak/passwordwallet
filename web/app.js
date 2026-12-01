@@ -100,7 +100,7 @@
   };
 
   /* 版本更新：随包发布的“最新版本”，用于小红点与更新页 */
-  const LATEST_VERSION = '3.3';
+  const LATEST_VERSION = '3.4';
 
   /* 联网检查地址（二选一，留空 = 关闭联网检查）。
      A. GitHub Releases 推荐：填 '用户名/仓库名'，例 'cheng/passwordwallet'
@@ -1757,7 +1757,7 @@
     $('btnMode').addEventListener('click', () => {
       const next = (state.settings.mode === 'wheel') ? 'list' : 'wheel';
       setMode(next);
-      toast(next === 'wheel' ? '已切换到轮盘模式' : '已切换到列表模式');
+      toast(next === 'wheel' ? '已切换到卡片模式' : '已切换到列表模式');
     });
 
     $('bannerClose').addEventListener('click', () => {

@@ -266,13 +266,19 @@ input { font-family: inherit; }
 /* ---------- 底部导航：裸图标，无底条 ---------- */
 .tabbar {
   position: absolute; left: 0; right: 0;
-  bottom: calc(var(--safe-b) + 6px);
-  height: var(--io-nav-h);
+  bottom: 0;
+  height: calc(var(--io-nav-h) + var(--safe-b) + 10px);
+  padding-bottom: calc(var(--safe-b) + 4px);
   display: grid; grid-template-columns: repeat(4, 1fr);
   align-items: center;
   background: var(--io-bg);
   box-shadow: 0 -1px 0 var(--io-line);
   z-index: 30;
+}
+/* 底部再兜一层实底，避免内容从图标下方透出 */
+.tabbar::before {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0;
+  height: calc(var(--safe-b) + 14px); background: var(--io-bg); z-index: -1;
 }
 .tab { display: grid; place-items: center; height: 100%; color: var(--io-secondary); }
 .tab svg { width: 22px; height: 22px; }
@@ -594,7 +600,7 @@ input { font-family: inherit; }
 .strength-bar i { background: var(--io-accent-grad); }
 .badge-new { background: var(--io-accent-grad); color: #fff; }
 .orbit-pages i.on { background: var(--io-accent); }
-.tabbar { background: var(--io-bg); }
+.tabbar { background: var(--io-bg); padding-bottom: calc(var(--safe-b) + 4px); }
 
 /* ---------- 分类页：彩色高亮行 ---------- */
 .cat-block {
