@@ -100,7 +100,7 @@
   };
 
   /* 版本更新：随包发布的“最新版本”，用于小红点与更新页 */
-  const LATEST_VERSION = '3.4';
+  const LATEST_VERSION = '3.5';
 
   /* 联网检查地址（二选一，留空 = 关闭联网检查）。
      A. GitHub Releases 推荐：填 '用户名/仓库名'，例 'cheng/passwordwallet'
@@ -111,6 +111,29 @@
   const UPDATE_FEED_URL = (typeof window !== 'undefined' && window.__UPDATE_FEED_URL) || '';
   const UPDATE_CHECK_TTL = 6 * 60 * 60 * 1000;
 
+  /* 国内主流 App 前 20（新建卡片时的图标选择器） */
+  const TOP_APPS = [
+    { name: '微信', color: ['#3ED46B', '#08A03F'] },
+    { name: 'QQ', color: ['#56B7FF', '#0A7BE0'] },
+    { name: '支付宝', color: ['#4FA8FF', '#0A63E8'] },
+    { name: '淘宝', color: ['#FF9A3C', '#F0451E'] },
+    { name: '抖音', color: ['#3A3A44', '#0D0D12'] },
+    { name: '快手', color: ['#FFA94D', '#F2542D'] },
+    { name: '拼多多', color: ['#FF7A6B', '#E02B2B'] },
+    { name: '小红书', color: ['#FF6F8E', '#E01A3C'] },
+    { name: '微博', color: ['#FF8A4C', '#E6162D'] },
+    { name: '哔哩哔哩', color: ['#FF8FB1', '#FB5B85'] },
+    { name: '美团', color: ['#FFD43B', '#F0A400'] },
+    { name: '京东', color: ['#FF6B6B', '#D0021B'] },
+    { name: '网易云音乐', color: ['#FF6B6B', '#C20C0C'] },
+    { name: '腾讯视频', color: ['#5AC8FA', '#0A84FF'] },
+    { name: '爱奇艺', color: ['#7BE04A', '#33AE48'] },
+    { name: '高德地图', color: ['#63C6FF', '#1E7BE8'] },
+    { name: '百度网盘', color: ['#6FA8FF', '#2A6BE0'] },
+    { name: '钉钉', color: ['#5AC8FA', '#1079F5'] },
+    { name: '知乎', color: ['#7FB4FF', '#1B6FE0'] },
+    { name: '携程', color: ['#5AC8FA', '#0A84FF'] }
+  ];
   const PALETTES = [
     ['#34C759', '#0B9E45'],
     ['#3D9BFF', '#0B5FE0'],
@@ -282,15 +305,17 @@
 
   function demoCards() {
     const now = Date.now();
+    const ACC = 'cheng188888888';
+    const PWD = '18888888888';
     return [
-      { id: uid(), name: '微信', glyph: '💬', color: ['#3ED46B', '#08A03F'], cat: '社交',
-        account: 'cheng_yy@qq.com', password: 'Cheng@2024qq', note: '绑定手机 138****6789',
+      { id: uid(), name: 'QQ', glyph: '🐧', color: ['#56B7FF', '#0A7BE0'], cat: '社交',
+        account: ACC, password: PWD, note: '',
         favorite: true, createdAt: now - 86400000 * 3, updatedAt: now - 86400000 * 2 },
-      { id: uid(), name: '支付宝', glyph: '支', color: ['#3FA0FF', '#0A63E8'], cat: '支付',
-        account: '150****8888', password: 'Alipay#2024', note: '支付密码在另处记录',
+      { id: uid(), name: '微信', glyph: '💬', color: ['#3ED46B', '#08A03F'], cat: '社交',
+        account: ACC, password: PWD, note: '',
         favorite: false, createdAt: now - 86400000 * 2, updatedAt: now - 3600000 * 5 },
-      { id: uid(), name: 'Steam', glyph: '🎮', color: ['#4B6A88', '#101C29'], cat: '游戏',
-        account: 'cheng_steam', password: 'Steam#2024acc', note: '二级验证邮箱同微信',
+      { id: uid(), name: '抖音', glyph: '🎵', color: ['#3A3A44', '#111116'], cat: '影音',
+        account: ACC, password: PWD, note: '',
         favorite: false, createdAt: now - 86400000, updatedAt: now - 3600000 }
     ];
   }
@@ -1175,7 +1200,7 @@
    * ========================================================== */
   let form = {
     name: '', account: '', password: '', note: '',
-    cat: '其他', glyph: '🔑', color: PALETTES[1].slice(), favorite: false
+    cat: '其他', glyph: '🔑', brand: '', color: PALETTES[1].slice(), favorite: false
   };
 
   function buildEditorOptions() {
@@ -1196,14 +1221,21 @@
 
     const grid = $('iconGrid');
     grid.innerHTML = '';
-    GLYPHS.forEach(g => {
+    TOP_APPS.forEach(app => {
       const b = document.createElement('button');
-      b.className = 'ic' + (form.glyph === g ? ' active' : '');
-      b.textContent = g;
-      b.dataset.glyph = g;
+      const active = (form.brand || '') === app.name;
+      b.className = 'ic app-ic' + (active ? ' active' : '');
+      b.dataset.brand = app.name;
+      b.title = app.name;
+      b.innerHTML = '<span class="ic-sq" style="background:' + insetGradient(app) + '">' +
+        (brandPathOf({ name: app.name })
+          ? '<svg viewBox="0 0 24 24"><path d="' + brandPathOf({ name: app.name }) + '" fill="#fff"/></svg>'
+          : '<span class="c-letter">' + esc(app.name.slice(0, 1)) + '</span>') +
+        '</span>';
       b.addEventListener('click', () => {
-        form.glyph = g;
-        Array.prototype.forEach.call(grid.children, x => x.classList.toggle('active', x.dataset.glyph === g));
+        form.brand = app.name;
+        form.color = app.color.slice();
+        Array.prototype.forEach.call(grid.children, x => x.classList.toggle('active', x.dataset.brand === form.brand));
         updatePreview();
         haptic('light');
       });
@@ -1284,7 +1316,7 @@
   function updatePreview() {
     $('previewCard').style.background = '';
     $('previewIcon').style.background = insetGradient(form);
-    const bp = (window.BRAND_ICONS || {})[form.name];
+    const bp = (window.BRAND_ICONS || {})[form.brand || form.name];
     if (bp) {
       $('previewIcon').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
         bp + '" fill="#FFFFFF"/></svg>';
@@ -1323,18 +1355,18 @@
     if (card) {
       form = {
         name: card.name, account: card.account || '', password: card.password || '',
-        note: card.note || '', cat: card.cat || '其他', glyph: card.glyph || '🔑',
+        note: card.note || '', cat: card.cat || '其他', glyph: card.glyph || '🔑', brand: card.brand || '',
         color: card.color ? card.color.slice() : PALETTES[1].slice(), favorite: !!card.favorite
       };
     } else if (template) {
       form = {
         name: template.name, account: '', password: '', note: '',
-        cat: template.cat || '其他', glyph: template.glyph || '🔑',
+        cat: template.cat || '其他', glyph: template.glyph || '🔑', brand: template.name,
         color: template.color ? template.color.slice() : PALETTES[1].slice(), favorite: false
       };
     } else {
       form = { name: '', account: '', password: '', note: '', cat: '其他',
-               glyph: '🔑', color: PALETTES[1].slice(), favorite: false };
+               glyph: '🔑', brand: '', color: PALETTES[1].slice(), favorite: false };
     }
     $('editorTitle').textContent = card ? '编辑卡片' : (template ? '添加「' + template.name + '」' : '新建卡片');
     $('fName').value = form.name;
@@ -1412,13 +1444,13 @@
         const card = cardById(editingId);
         if (card) {
           card.name = form.name; card.account = form.account; card.password = form.password;
-          card.note = form.note; card.cat = form.cat; card.glyph = form.glyph;
+          card.note = form.note; card.cat = form.cat; card.glyph = form.glyph; card.brand = form.brand;
           card.color = form.color.slice(); card.favorite = form.favorite; card.updatedAt = now;
         }
       } else {
         state.cards.push({
           id: uid(), name: form.name, account: form.account, password: form.password,
-          note: form.note, cat: form.cat, glyph: form.glyph, color: form.color.slice(),
+          note: form.note, cat: form.cat, glyph: form.glyph, brand: form.brand, color: form.color.slice(),
           favorite: form.favorite, createdAt: now, updatedAt: now
         });
       }
@@ -1826,6 +1858,14 @@
         cards: saved.cards,
         settings: Object.assign({ mode: 'wheel', hideBanner: false, autoLock: true }, saved.settings || {})
       };
+      // 旧版演示数据（微信/支付宝/Steam 的示例账号）无缝升级成新的 3 张演示卡
+      const legacy = ['cheng_yy@qq.com', '150****8888', 'cheng_steam'];
+      const isLegacyDemo = state.cards.length === 3 &&
+        state.cards.every(c => legacy.indexOf(c.account) >= 0);
+      if (isLegacyDemo) {
+        state.cards = demoCards();
+        await persist();
+      }
     } else {
       state.cards = demoCards();
       state.settings = { mode: 'wheel', hideBanner: false, autoLock: true };

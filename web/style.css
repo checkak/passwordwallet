@@ -655,3 +655,21 @@ input { font-family: inherit; }
 /* 列表模式：收起画廊，搜索框与列表完整露出 */
 #pageHome.mode-list .orbit-wrap { display: none; }
 #pageHome.mode-list .list-view { margin-top: 14px; }
+
+/* ---------- 新建卡片：应用图标选择器 ---------- */
+.icon-grid { grid-template-columns: repeat(5, 1fr); gap: 10px; }
+.ic.app-ic {
+  height: 52px; border-radius: 16px; background: transparent; padding: 0;
+  filter: none; opacity: 1;
+  display: grid; place-items: center;
+}
+.ic-sq {
+  width: 44px; height: 44px; border-radius: 13px;
+  display: grid; place-items: center;
+  box-shadow: 0 6px 12px rgba(11, 11, 12, .16);
+  transition: transform .14s ease;
+}
+.ic-sq svg { width: 24px; height: 24px; fill: #fff; }
+.ic-sq .c-letter { font-size: 18px; font-weight: 700; color: #fff; }
+.ic.app-ic.active .ic-sq { box-shadow: 0 0 0 2.5px var(--io-ink), 0 8px 16px rgba(11, 11, 12, .22); transform: scale(1.05); }
+.ic.app-ic:active .ic-sq { transform: scale(.94); }
