@@ -1,4 +1,4 @@
-/* ============================================================
+﻿/* ============================================================
  * 密码卡包 · Inkwell Orbit 主题
  * 取值全部来自 tokens.css（DESIGN.md）；本文件只做排版与组合。
  * 规则：面板无描边无阴影；颜色只出现在 squircle 里；唯一绿色只用于 ok tick。
@@ -37,13 +37,15 @@ input { font-family: inherit; }
 .app-header { position: relative; z-index: 2; flex: 0 0 auto; padding: calc(var(--safe-t) + 2px) var(--io-margin) 0; }
 .header-top { display: flex; align-items: center; justify-content: space-between; min-height: 42px; }
 .header-top .mono-caption { color: var(--io-tertiary); }
+.header-top { align-items: flex-start; }
 .app-title {
-  margin: 8px 0 0;
-  font-size: var(--io-title-size);
+  margin: 0;
+  font-size: 28px;
   font-weight: var(--io-title-weight);
-  line-height: var(--io-title-lh);
+  line-height: var(--io-round-button);
   letter-spacing: var(--io-title-ls);
   color: var(--io-ink);
+  min-width: 0;
 }
 .header-actions { display: flex; gap: var(--io-tile-gap); }
 .hbtn { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -226,7 +228,8 @@ input { font-family: inherit; }
 
 /* ---------- 我的 ---------- */
 .me-card { display: flex; align-items: center; gap: 14px; padding: var(--io-tile-padding); background: var(--io-tile); border-radius: var(--io-r-tile); margin-bottom: var(--io-tile-gap); }
-.me-avatar { width: 46px; height: 46px; border-radius: var(--io-r-sq-sm); display: grid; place-items: center; background: var(--io-sq-graphite); font-size: 20px; color: #fff; }
+.me-avatar { width: 46px; height: 46px; border-radius: var(--io-r-sq-sm); overflow: hidden; display: grid; place-items: center; background: var(--io-sq-graphite); }
+.me-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .me-card h3 { margin: 0 0 4px; font-size: var(--io-tile-title-size); font-weight: 600; color: var(--io-ink); }
 .me-card p { margin: 0; font-size: var(--io-subline-size); color: var(--io-secondary); }
 
