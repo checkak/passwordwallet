@@ -34,7 +34,7 @@
 
     <header class="app-header">
       <div class="header-top">
-        <span class="mono-caption" id="headerCaption">password_vault · 26_nov</span>
+        <span></span>
         <div class="header-actions">
           <button class="hbtn" id="btnMode">
             <span class="hbtn-icon" id="btnModeIcon">
@@ -98,10 +98,6 @@
         <div class="orbit-pages" id="orbitPages"></div>
       </div>
 
-      <div class="home-recent" id="homeRecent">
-        <div class="group-title">最近更新</div>
-        <div class="list-track" id="homeRows"></div>
-      </div>
 
       <div class="list-view hidden" id="listView">
         <div class="list-track" id="listTrack"></div>
@@ -142,8 +138,7 @@
           <p id="meStat">0 张卡片 · 数据仅保存在本机</p>
         </div>
       </div>
-      <div class="setting-group">
-        <div class="group-title">安全</div>
+      <div class="setting-group solo">
         <div class="setting-row" id="rowPasscode">
           <div class="sr-main"><span class="sr-icon">🔒</span><span>主密码</span></div>
           <span class="sr-value" id="passcodeState">未开启</span>
@@ -169,7 +164,7 @@
         <div class="group-title">关于</div>
         <div class="setting-row" id="rowHelp"><div class="sr-main"><span class="sr-icon">📖</span><span>使用手册</span></div><span class="chev">›</span></div>
         <div class="setting-row" id="rowUpdate"><div class="sr-main"><span class="sr-icon">🔄</span><span>版本更新</span><i class="red-dot hidden" id="updateDot"></i></div><span class="sr-value" id="updateState">已是最新</span></div>
-        <div class="setting-row"><div class="sr-main"><span class="sr-icon">💡</span><span>版本</span></div><span class="sr-value" id="appVersion">V3.0</span></div>
+        <div class="setting-row"><div class="sr-main"><span class="sr-icon">💡</span><span>版本</span></div><span class="sr-value" id="appVersion">V3.1</span></div>
         <div class="setting-row"><div class="sr-main"><span class="sr-icon">✍️</span><span>作者</span></div><span class="sr-value author">不愿透露姓名的程同学@2026</span></div>
       </div>
     </main>
@@ -376,7 +371,7 @@
           <div class="help-hero-icon">📖</div>
           <div class="help-hero-body">
             <div class="help-hero-title">使用手册</div>
-            <div class="help-hero-sub">V3.0 · 操作方法与版本记录</div>
+            <div class="help-hero-sub">V3.1 · 操作方法与版本记录</div>
           </div>
         </div>
 
@@ -421,7 +416,18 @@
         <div class="help-card">
           <h4>版本更新</h4>
           <div class="log-item">
-            <span class="log-tag current">V3.0</span>
+            <span class="log-tag current">V3.1</span>
+            <ul>
+              <li>首页去掉顶部英文小字和「最近更新」模块</li>
+              <li>分类页分组标题改成彩色高亮条，一眼能分清</li>
+              <li>编辑卡片 / 模板库改为半屏抽屉，上滑展开</li>
+              <li>安全分组去掉标题，与其他模块等高</li>
+              <li>整体配色更鲜艳：主操作、分类、导航都有颜色</li>
+              <li>版本号升至 3.1</li>
+            </ul>
+          </div>
+          <div class="log-item">
+            <span class="log-tag">V3.0</span>
             <ul>
               <li>全新 Inkwell Orbit 视觉：近白纸感底色、黑色核心 + 彩色 squircle 轨道</li>
               <li>首页改为轨道式 App 阵列，点图标进详情，左右滑动换一组</li>
@@ -577,11 +583,11 @@
 
         <div class="update-ver">
           <span class="uv-label">当前版本</span>
-          <span class="uv-right"><span class="uv-value" id="uvCurrent">V3.0</span></span>
+          <span class="uv-right"><span class="uv-value" id="uvCurrent">V3.1</span></span>
         </div>
         <div class="update-ver">
           <span class="uv-label">最新版本</span>
-          <span class="uv-right"><span class="uv-value fresh" id="uvLatest">V3.0</span><span class="badge-new hidden" id="uvBadge">NEW</span></span>
+          <span class="uv-right"><span class="uv-value fresh" id="uvLatest">V3.1</span><span class="badge-new hidden" id="uvBadge">NEW</span></span>
         </div>
         <p class="update-checked" id="updateChecked">未配置更新源（离线模式，仅比对安装包内版本）</p>
 
@@ -594,9 +600,20 @@
         </div>
 
         <div class="help-card" style="margin-top:16px">
-          <h4>V3.0 更新内容</h4>
+          <h4>V3.1 更新内容</h4>
           <div class="log-item">
-            <span class="log-tag current">V3.0</span>
+            <span class="log-tag current">V3.1</span>
+            <ul>
+              <li>首页去掉顶部英文小字和「最近更新」模块</li>
+              <li>分类页分组标题改成彩色高亮条，一眼能分清</li>
+              <li>编辑卡片 / 模板库改为半屏抽屉，上滑展开</li>
+              <li>安全分组去掉标题，与其他模块等高</li>
+              <li>整体配色更鲜艳：主操作、分类、导航都有颜色</li>
+              <li>版本号升至 3.1</li>
+            </ul>
+          </div>
+          <div class="log-item">
+            <span class="log-tag">V3.0</span>
             <ul>
               <li>全新 Inkwell Orbit 视觉：近白纸感底色、黑色核心 + 彩色 squircle 轨道</li>
               <li>首页改为轨道式 App 阵列，点图标进详情，左右滑动换一组</li>

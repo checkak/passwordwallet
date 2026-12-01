@@ -107,7 +107,7 @@ input { font-family: inherit; }
   transform-origin: 0 50%;
 }
 .orbit-core {
-  position: absolute; width: 76px; height: 76px; left: -38px; top: -38px;
+  position: absolute; width: 84px; height: 84px; left: -42px; top: -42px;
   border-radius: var(--io-r-sq); background: var(--io-core);
   display: grid; place-items: center;
   box-shadow: 0 10px 20px rgba(11, 11, 12, .25);
@@ -117,7 +117,7 @@ input { font-family: inherit; }
 .orbit-core .c-letter { color: var(--io-on-ink); font-size: 26px; font-weight: 600; }
 
 .orbit-item {
-  position: absolute; width: 50px; height: 50px; left: -25px; top: -25px;
+  position: absolute; width: 56px; height: 56px; left: -28px; top: -28px;
   border-radius: var(--io-r-sq-sm);
   display: grid; place-items: center;
   box-shadow: 0 8px 16px var(--io-sq-glow);
@@ -125,7 +125,7 @@ input { font-family: inherit; }
   z-index: 4;
   color: #FFFFFF;
 }
-.orbit-item svg { width: 26px; height: 26px; fill: #FFFFFF; }
+.orbit-item svg { width: 29px; height: 29px; fill: #FFFFFF; }
 .orbit-item .c-letter { color: #FFFFFF; font-size: 19px; font-weight: 600; }
 .orbit-item:active { transform: scale(.94); }
 .orbit-item.is-focus { box-shadow: 0 12px 24px var(--io-sq-glow), 0 0 0 3px var(--io-bg); }
@@ -519,7 +519,7 @@ input { font-family: inherit; }
 .orbit-wrap {
   position: relative;
   flex: 0 0 auto;
-  height: 372px;
+  height: 446px;
   margin: 4px 0 0;
   overflow: hidden;
 }
@@ -545,3 +545,102 @@ input { font-family: inherit; }
 .home-recent .list-track { background: var(--io-tile); border-radius: var(--io-r-tile); overflow: hidden; }
 .home-recent .row { background: transparent; }
 .home-recent .row:active { background: var(--io-pressed); }
+/* ============================================================
+ * V3.1 · 活力配色 + 半屏抽屉 + 分类高亮
+ * 叠加在 Inkwell Orbit 之上，仍然只引用 tokens
+ * ========================================================== */
+
+/* ---------- 更鲜艳的强调色 ---------- */
+:root {
+  --io-vx-1: #FF5C7A;
+  --io-vx-2: #FF9838;
+  --io-vx-3: #34C759;
+  --io-vx-4: #0A84FF;
+  --io-vx-5: #7C5CFF;
+  --io-vx-6: #FF3D9A;
+  --io-accent: #7C5CFF;
+  --io-accent-grad: linear-gradient(135deg, #7C5CFF 0%, #4EA6FF 100%);
+  --io-warm-grad: linear-gradient(135deg, #FF7A59 0%, #FF3D9A 100%);
+  --io-cool-grad: linear-gradient(135deg, #4ED8C4 0%, #0A84FF 100%);
+  --io-lime-grad: linear-gradient(135deg, #B6E64A 0%, #34C759 100%);
+}
+
+/* 首页顶部一抹淡彩，年轻一点 */
+.main-screen::before {
+  content: "";
+  position: absolute; left: -30%; right: -30%; top: -120px; height: 320px;
+  background: radial-gradient(60% 100% at 50% 0%, rgba(124, 92, 255, .16), rgba(78, 166, 255, 0) 70%);
+  pointer-events: none; z-index: 0;
+}
+
+/* 顶部按钮：主操作带渐变 */
+#btnAdd .hbtn-icon { background: var(--io-accent-grad); color: #fff; }
+#btnAdd .hbtn-label { color: var(--io-accent); }
+#btnTemplates .hbtn-icon { background: rgba(124, 92, 255, .12); color: var(--io-accent); }
+
+/* 底部导航选中：强调色 */
+.tab.active { color: var(--io-accent); }
+
+/* 轨道核心加一圈彩色光 */
+.orbit-core {
+  background: var(--io-accent-grad);
+  box-shadow: 0 12px 26px rgba(124, 92, 255, .38);
+}
+
+/* 主按钮 / 激活 chip / 进度条 */
+.primary-btn, .mini-btn, .ghost-mini { background: var(--io-accent-grad); color: #fff; }
+.chip.active { background: var(--io-accent-grad); color: #fff; }
+.strength-bar i { background: var(--io-accent-grad); }
+.badge-new { background: var(--io-accent-grad); color: #fff; }
+.orbit-pages i.on { background: var(--io-accent); }
+.tabbar { background: transparent; }
+
+/* ---------- 分类页：彩色高亮行 ---------- */
+.cat-block {
+  background: #FFFFFF;
+  border-radius: var(--io-r-tile);
+  padding: 0 14px 6px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 10px rgba(11, 11, 12, .05);
+  position: relative;
+  overflow: hidden;
+}
+.cat-block::before {
+  content: "";
+  position: absolute; left: 0; top: 0; bottom: 0; width: 4px;
+  background: var(--cat-hue, var(--io-accent));
+}
+.cat-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 12px -14px 6px; padding: 8px 14px;
+  background: var(--cat-tint, rgba(124, 92, 255, .10));
+  border-radius: 14px;
+}
+.cat-name { color: var(--io-ink); font-weight: 700; font-size: 14px; gap: 8px; }
+.cat-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--cat-hue, var(--io-accent)); }
+.cat-count {
+  font-family: var(--io-font-cond); font-weight: 700; font-size: 18px;
+  color: var(--cat-hue, var(--io-accent));
+}
+.cat-item { border-top: 1px solid rgba(11, 11, 12, .045); padding: 12px 0; }
+.cat-item .row-icon { border-radius: 8px; }
+
+/* ---------- 半屏抽屉：编辑 / 模板 / 手册 / 更新 ---------- */
+.sheet.editor-sheet, .sheet.template-sheet, .sheet.help-sheet, .sheet.update-sheet {
+  height: 54%;
+  max-height: 94%;
+  transition: transform .34s cubic-bezier(.32, .72, 0, 1), height .3s cubic-bezier(.32, .72, 0, 1);
+}
+.sheet.expanded { height: 92%; }
+.sheet-grabber { cursor: grab; touch-action: none; }
+.sheet-grabber::after {
+  content: ""; display: block; height: 22px; margin: -11px 0 0;
+}
+
+/* 我的：去掉分组标题后，卡片高度与其它模块一致 */
+.setting-group:first-of-type { padding-top: 6px; }
+
+
+/* 无标题的「安全」组：与其它模块同高 */
+.setting-group.solo { min-height: var(--io-switch-tile); display: flex; align-items: center; }
+.setting-group.solo .setting-row { border-top: none; width: 100%; }

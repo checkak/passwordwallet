@@ -100,7 +100,7 @@
   };
 
   /* 版本更新：随包发布的“最新版本”，用于小红点与更新页 */
-  const LATEST_VERSION = '3.0';
+  const LATEST_VERSION = '3.1';
 
   /* 联网检查地址（二选一，留空 = 关闭联网检查）。
      A. GitHub Releases 推荐：填 '用户名/仓库名'，例 'cheng/passwordwallet'
@@ -521,7 +521,7 @@
     const { cards, pages, total } = orbitSlice();
 
     const items = cards.length > 8 ? cards.slice(0, 8) : cards;
-    const radius = 116;
+    const radius = 128;
     const step = items.length > 1 ? 360 / items.length : 0;
 
     items.forEach((card, i) => {
@@ -788,6 +788,11 @@
       if (!list.length) return;
       const block = document.createElement('div');
       block.className = 'cat-block';
+      const HUES = ['#FF5C7A', '#FF9838', '#34C759', '#0A84FF', '#7C5CFF', '#FF3D9A'];
+      const hue = HUES[Math.max(0, CATEGORIES.indexOf(cat)) % HUES.length];
+      const rgb = hexToRgb(hue);
+      block.style.setProperty('--cat-hue', hue);
+      block.style.setProperty('--cat-tint', 'rgba(' + rgb.r + ',' + rgb.g + ',' + rgb.b + ',.12)');
       block.innerHTML =
         '<div class="cat-head">' +
           '<span class="cat-name"><i class="cat-dot"></i>' + esc(cat) + '</span>' +
@@ -1084,7 +1089,10 @@
    * 8. 详情页
    * ========================================================== */
   function openOverlay(id) {
-    $(id).classList.add('open');
+    const ov = $(id);
+    ov.classList.add('open');
+    // 每次打开都先回到半屏，由用户上滑展开
+    ov.querySelectorAll('.sheet').forEach(s => s.classList.remove('expanded'));
     document.body.style.overflow = 'hidden';
   }
   function closeOverlay(id) {
@@ -1728,6 +1736,37 @@
     haptic('light');
   }
 
+  /* 半屏抽屉：拖抓手向上展开、向下收起 / 关闭 */
+  function bindSheetDrag() {
+    document.querySelectorAll('.sheet').forEach(sheet => {
+      const grab = sheet.querySelector('.sheet-grabber');
+      const overlay = sheet.parentElement;
+      const collapsible = sheet.classList.contains('editor-sheet') ||
+        sheet.classList.contains('template-sheet') ||
+        sheet.classList.contains('help-sheet') ||
+        sheet.classList.contains('update-sheet');
+      if (!grab || !collapsible) return;
+      let startY = 0, fired = false;
+      grab.addEventListener('pointerdown', (e) => {
+        startY = e.clientY; fired = false;
+        try { grab.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      grab.addEventListener('pointermove', (e) => {
+        if (!startY || fired) return;
+        const dy = e.clientY - startY;
+        if (dy < -36) {
+          fired = true; sheet.classList.add('expanded');
+        } else if (dy > 36) {
+          fired = true;
+          if (sheet.classList.contains('expanded')) sheet.classList.remove('expanded');
+          else closeOverlay(overlay.id);
+        }
+      });
+      ['pointerup', 'pointercancel'].forEach(ev =>
+        grab.addEventListener(ev, () => { startY = 0; }));
+    });
+  }
+
   function bindChrome() {
     Array.prototype.forEach.call($('tabbar').children, b => {
       b.addEventListener('click', () => switchTab(b.dataset.tab));
@@ -1804,6 +1843,7 @@
     bindHelp();
     bindConfirm();
     bindLock();
+    bindSheetDrag();
 
     const saved = await store.load();
     if (saved && Array.isArray(saved.cards)) {
